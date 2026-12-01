@@ -1,3 +1,23 @@
 /* You can add global styles to this file, and also import other style files */
 
 @import 'tailwindcss';
+@custom-variant dark (&:where(.dark, .dark *));
+@keyframes logo-loop-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-logo-loop {
+  display: flex;
+  width: max-content;
+  animation: logo-loop-scroll 26s linear infinite;
+  will-change: transform;
+}
+
+.logo-loop-wrapper:hover .animate-logo-loop {
+  animation-play-state: paused;
+}

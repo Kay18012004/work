@@ -1,0 +1,200 @@
+<section
+  id="certifications"
+  style="font-family: 'Playpen Sans Thai', cursive;"
+  class="space-y-8 scroll-mt-24"
+>
+  <!-- ส่วนหัว -->
+  <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+    <div class="space-y-2">
+      <div class="flex items-center gap-2">
+        <span class="h-[3px] w-8 rounded-full bg-[#BEF264]"></span>
+        <p
+          class="text-[11px] font-extrabold tracking-[0.2em] text-zinc-500 dark:text-zinc-400"
+        >
+          ใบรับรองและมาตรฐาน
+        </p>
+      </div>
+      <h2
+        class="text-4xl sm:text-6xl font-black tracking-tight text-zinc-950 dark:text-white leading-none"
+      >
+        ใบรับรอง<span
+          class="bg-gradient-to-r from-zinc-950 to-zinc-500 dark:from-white dark:to-[#BEF264] bg-clip-text text-transparent"
+          >ของผม</span
+        >
+      </h2>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <span
+        class="px-3.5 py-1.5 rounded-full border border-zinc-200 dark:border-zinc-800 bg-white/80 dark:bg-[#121215]/80 backdrop-blur font-mono text-xs font-bold text-zinc-700 dark:text-zinc-300 mr-1 tabular-nums"
+      >
+        <span class="text-zinc-950 dark:text-[#BEF264]">{{ activeIndex + 1 }}</span>
+        <span class="mx-1 opacity-40">/</span>{{ certificates.length }}
+      </span>
+      <button
+        type="button"
+        (click)="prev()"
+        aria-label="ใบรับรองก่อนหน้า"
+        class="w-11 h-11 rounded-full border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-[#121215] text-zinc-900 dark:text-white inline-flex items-center justify-center text-base font-bold shadow-sm hover:bg-[#BEF264] hover:text-black hover:border-[#BEF264] hover:-translate-x-0.5 hover:shadow-[0_8px_20px_-6px_rgba(190,242,100,0.7)] active:scale-95 transition-all duration-200 cursor-pointer"
+      >
+        ←
+      </button>
+      <button
+        type="button"
+        (click)="next()"
+        aria-label="ใบรับรองถัดไป"
+        class="w-11 h-11 rounded-full border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-[#121215] text-zinc-900 dark:text-white inline-flex items-center justify-center text-base font-bold shadow-sm hover:bg-[#BEF264] hover:text-black hover:border-[#BEF264] hover:translate-x-0.5 hover:shadow-[0_8px_20px_-6px_rgba(190,242,100,0.7)] active:scale-95 transition-all duration-200 cursor-pointer"
+      >
+        →
+      </button>
+    </div>
+  </div>
+
+  <!-- พื้นที่สไลด์การ์ดใบรับรอง -->
+  <div
+    (touchstart)="onTouchStart($event)"
+    (touchend)="onTouchEnd($event)"
+    style="perspective: 1200px"
+    class="relative min-h-[470px] sm:min-h-[490px] flex items-center justify-center overflow-visible py-4"
+  >
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[320px] sm:w-[480px] h-[320px] sm:h-[480px] rounded-full bg-[#BEF264]/20 dark:bg-[#BEF264]/10 blur-[90px]"
+    ></div>
+
+    <div class="relative w-full max-w-md h-[430px] sm:h-[445px] flex items-center justify-center">
+      <article
+        *ngFor="let cert of certificates; let i = index"
+        [ngStyle]="getCardStyle(i)"
+        (click)="i !== activeIndex ? selectIndex(i) : null"
+        style="transform-style: preserve-3d"
+        class="absolute inset-0 rounded-[28px] border bg-white dark:bg-[#141418] overflow-hidden flex flex-col justify-between transition-all duration-500 ease-out"
+        [ngClass]="
+          i !== activeIndex
+            ? 'cursor-pointer select-none border-zinc-200/80 dark:border-zinc-800 shadow-lg hover:border-zinc-400 dark:hover:border-zinc-600'
+            : 'border-zinc-900/10 dark:border-[#BEF264]/30 shadow-[0_30px_70px_-20px_rgba(0,0,0,0.35)] dark:shadow-[0_30px_80px_-20px_rgba(190,242,100,0.28)] ring-1 ring-black/5 dark:ring-white/5'
+        "
+      >
+        <div>
+          <div
+            (click)="i === activeIndex ? openPreview(cert.image, cert.title) : null"
+            class="relative aspect-[16/10] bg-zinc-100 dark:bg-zinc-900 overflow-hidden"
+            [ngClass]="i === activeIndex ? 'cursor-zoom-in group' : ''"
+          >
+            <img
+              [src]="cert.image"
+              [alt]="cert.title"
+              loading="lazy"
+              class="w-full h-full object-cover transition-transform duration-700 ease-out"
+              [ngClass]="i === activeIndex ? 'group-hover:scale-110' : ''"
+            />
+
+            <!-- เลเยอร์ไล่ระดับสีเพื่อให้อ่านป้ายชัด -->
+            <div
+              class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/30 pointer-events-none"
+            ></div>
+
+            <span
+              class="absolute top-3 left-3 px-3 py-1 rounded-full bg-zinc-950/80 text-white text-[10px] font-extrabold tracking-wider backdrop-blur-md ring-1 ring-white/10"
+            >
+              {{ cert.badgeDate }}
+            </span>
+            <span
+              *ngIf="i === activeIndex"
+              class="absolute top-3 right-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#BEF264] text-black text-[10px] font-extrabold tracking-wider shadow-[0_4px_14px_rgba(190,242,100,0.6)]"
+            >
+              <span class="material-symbols-outlined text-[13px] leading-none">verified</span>
+              รับรองแล้ว
+            </span>
+
+            <!-- ปุ่มขยายรูป -->
+            <span
+              *ngIf="i === activeIndex"
+              class="absolute bottom-3 right-3 w-9 h-9 rounded-full bg-white/90 text-zinc-950 inline-flex items-center justify-center opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 backdrop-blur"
+            >
+              <span class="material-symbols-outlined text-[18px] leading-none">zoom_in</span>
+            </span>
+          </div>
+
+          <!-- รายละเอียดใบรับรอง -->
+          <div class="p-5 space-y-2">
+            <p
+              class="text-[10px] sm:text-[11px] font-bold tracking-[0.12em] text-zinc-500 dark:text-zinc-400 truncate"
+            >
+              {{ cert.issuer }}
+            </p>
+            <h3
+              class="text-base sm:text-lg font-black tracking-tight text-zinc-950 dark:text-white leading-snug line-clamp-2"
+            >
+              {{ cert.title }}
+            </h3>
+            <p
+              class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 font-mono text-[11px] text-zinc-500 dark:text-zinc-400 max-w-full"
+            >
+              <span class="shrink-0">รหัสอ้างอิง</span>
+              <span class="font-bold text-zinc-900 dark:text-zinc-100 truncate">{{
+                cert.verifyId
+              }}</span>
+            </p>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <!-- จุดบอกตำแหน่งการ์ด -->
+  <div class="flex items-center justify-center gap-2">
+    <button
+      *ngFor="let cert of certificates; let i = index"
+      type="button"
+      (click)="selectIndex(i)"
+      [attr.aria-label]="'ไปยังใบรับรองลำดับที่ ' + (i + 1)"
+      class="h-2 rounded-full transition-all duration-500 cursor-pointer"
+      [ngClass]="
+        i === activeIndex
+          ? 'w-8 bg-zinc-950 dark:bg-[#BEF264] shadow-[0_0_12px_rgba(190,242,100,0.6)]'
+          : 'w-2 bg-zinc-300 dark:bg-zinc-700 hover:bg-zinc-400 dark:hover:bg-zinc-500'
+      "
+    ></button>
+  </div>
+
+  <!-- หน้าต่างขยายดูใบรับรอง -->
+  <div
+    *ngIf="selectedImage"
+    (click)="closePreview()"
+    class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4"
+  >
+    <div
+      (click)="$event.stopPropagation()"
+      class="max-w-3xl w-full rounded-[28px] bg-white dark:bg-[#121215] border border-zinc-200 dark:border-zinc-700 overflow-hidden shadow-[0_40px_100px_-20px_rgba(0,0,0,0.8)]"
+    >
+      <div
+        class="flex items-center justify-between gap-3 px-5 py-4 border-b border-zinc-200 dark:border-zinc-800"
+      >
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="h-2 w-2 rounded-full bg-[#BEF264] shrink-0"></span>
+          <p
+            class="text-xs sm:text-sm font-black tracking-tight text-zinc-950 dark:text-white truncate"
+          >
+            {{ selectedTitle }}
+          </p>
+        </div>
+        <button
+          type="button"
+          (click)="closePreview()"
+          aria-label="ปิดหน้าต่างแสดงตัวอย่าง"
+          class="w-9 h-9 rounded-full inline-flex items-center justify-center bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white hover:bg-[#BEF264] hover:text-black dark:hover:bg-[#BEF264] dark:hover:text-black hover:rotate-90 transition-all duration-300 cursor-pointer shrink-0"
+        >
+          <span class="material-symbols-outlined text-[20px] leading-none"> close </span>
+        </button>
+      </div>
+      <div class="p-3 sm:p-5 bg-zinc-50 dark:bg-zinc-950 flex justify-center">
+        <img
+          [src]="selectedImage"
+          [alt]="selectedTitle"
+          class="max-h-[75vh] w-auto rounded-2xl object-contain shadow-lg"
+        />
+      </div>
+    </div>
+  </div>
+</section>

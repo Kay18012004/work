@@ -1,0 +1,95 @@
+<div
+  style="font-family: 'Playpen Sans Thai', cursive;"
+  class="w-full"
+>
+  <!-- ส่วนที่ 1: หน้าแรก (เต็มจอซ้าย-ขวา-บน ไม่มีพื้นหลังขาวรอบๆ) -->
+  <section
+    id="home"
+    class="relative w-full min-h-screen bg-[#0d0d0f] overflow-hidden flex items-center justify-center px-4 py-12 select-none"
+  >
+    <!-- ลวดลายจุดฮาล์ฟโทน / แสงฟุ้งด้านหลัง -->
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-0 opacity-25"
+      style="background-image: radial-gradient(rgba(255,255,255,0.22) 1px, transparent 1px); background-size: 10px 10px;"
+    ></div>
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.08)_0%,rgba(13,13,15,0.94)_72%)]"
+    ></div>
+
+    <!-- กลุ่มตัวอักษร + แถบกระจกคาดทับ -->
+    <div class="relative inline-flex flex-col items-center">
+      <!-- ป้ายปีด้านบนซ้าย -->
+      <div class="self-start mb-1.5 sm:mb-2.5 flex items-center gap-2 pl-2 sm:pl-6">
+        <span class="w-4 h-4 sm:w-5 sm:h-5 rounded-full border border-zinc-400/70"></span>
+        <span
+          class="px-3.5 py-0.5 rounded-full border border-zinc-500/60 bg-zinc-900/70 text-[11px] sm:text-xs font-mono italic text-zinc-200"
+        >
+          2569
+        </span>
+      </div>
+
+      <!-- คำว่า PORTFOLIO ขนาดใหญ่ -->
+      <div class="relative inline-flex items-center justify-center">
+        <span
+          class="font-serif font-black uppercase tracking-tight text-[#f3efe6] text-[clamp(48px,12.5vw,156px)] leading-none"
+        >
+          PORTFOLIO
+        </span>
+
+        <!-- แถบกระจกเบลอ/ฮาล์ฟโทนคาดทับฝั่งซ้ายล่าง -->
+        <span
+          aria-hidden="true"
+          class="pointer-events-none absolute -left-4 sm:-left-8 top-[52%] w-[52%] sm:w-[48%] h-[42%] sm:h-[46%] rounded-full border border-white/20 bg-gradient-to-r from-zinc-900/85 via-white/30 to-zinc-900/80 backdrop-blur-[3px] shadow-[0_12px_30px_rgba(0,0,0,0.65)]"
+          style="background-image: radial-gradient(rgba(255,255,255,0.45) 1.2px, transparent 1.2px); background-size: 5px 5px;"
+        ></span>
+
+        <!-- แถบกระจกเบลอ/ฮาล์ฟโทนคาดทับฝั่งขวาบน -->
+        <span
+          aria-hidden="true"
+          class="pointer-events-none absolute -right-3 sm:-right-7 -top-[8%] w-[36%] sm:w-[34%] h-[44%] sm:h-[48%] rounded-full border border-white/20 bg-gradient-to-l from-zinc-900/85 via-white/30 to-zinc-900/80 backdrop-blur-[3px] shadow-[0_12px_30px_rgba(0,0,0,0.65)]"
+          style="background-image: radial-gradient(rgba(255,255,255,0.45) 1.2px, transparent 1.2px); background-size: 5px 5px;"
+        ></span>
+      </div>
+
+      <!-- ป้ายชื่อด้านล่างขวา -->
+      <div class="self-end mt-2 sm:mt-3 flex items-center gap-2 pr-2 sm:pr-6">
+        <span class="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-[#f3efe6]"></span>
+        <span
+          class="px-4 py-0.5 rounded-full bg-[#f3efe6] text-zinc-950 text-xs sm:text-sm font-bold italic shadow-xs"
+        >
+          เคารพ 
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ส่วนเนื้อหาถัดไป (อยู่ภายในกรอบ max-w-5xl ตามปกติ) -->
+  <div class="max-w-5xl mx-auto px-3 sm:px-4 py-12 sm:py-16 space-y-16 sm:space-y-24">
+    <!-- ส่วนที่ 2: เกี่ยวกับผม -->
+    <section id="about" class="scroll-mt-36 md:scroll-mt-28">
+      <app-about></app-about>
+    </section>
+
+    <!-- ส่วนที่ 3: ทักษะและความสามารถ -->
+    <section id="skills" class="scroll-mt-36 md:scroll-mt-28">
+      <app-skills></app-skills>
+    </section>
+
+    <!-- ส่วนที่ 4: ใบรับรอง -->
+    <section id="certifications" class="scroll-mt-36 md:scroll-mt-28">
+      <app-certifications></app-certifications>
+    </section>
+
+    <!-- ส่วนที่ 5: ผลงาน -->
+    <section id="projects" class="scroll-mt-36 md:scroll-mt-28">
+      <app-projects></app-projects>
+    </section>
+
+    <!-- ส่วนที่ 6: ติดต่อ -->
+    <section id="contact" class="scroll-mt-36 md:scroll-mt-28">
+      <app-contact></app-contact>
+    </section>
+  </div>
+</div>

@@ -1,0 +1,169 @@
+<div
+  style="font-family: 'Playpen Sans Thai', cursive;"
+  class="min-h-screen w-full overflow-x-clip bg-[#ffffff] dark:bg-[#09090B] text-[#09090B] dark:text-[#ffffff] transition-colors duration-300 selection:bg-[#BEF264] selection:text-black"
+>
+  <!-- Floating Navbar -->
+  <header class="fixed top-3 sm:top-4 left-0 right-0 z-40 px-3 sm:px-4">
+    <nav
+      class="max-w-5xl mx-auto flex items-center justify-between gap-2 px-4 sm:px-5 py-2.5 sm:py-3 rounded-2xl bg-white/85 dark:bg-[#121215]/85 backdrop-blur-md border border-zinc-200 dark:border-zinc-800 shadow-sm"
+    >
+      <!-- Brand -->
+      <div class="flex items-center gap-3 min-w-0">
+        <button
+          type="button"
+          (click)="goToSection('home')"
+          class="font-extrabold tracking-tight text-base sm:text-lg cursor-pointer truncate"
+        >
+          DEV<span class="text-blue-500">.</span>PORTFOLIO
+        </button>
+      </div>
+
+      <!-- Menu Links (Desktop) -->
+      <ul
+        class="hidden md:flex items-center gap-1.5 text-sm font-medium text-zinc-600 dark:text-zinc-400"
+      >
+        @for (item of navItems; track item.id) {
+          <li>
+            <button
+              type="button"
+              (click)="goToSection(item.id)"
+              [ngClass]="
+                activeSection === item.id
+                  ? 'bg-[#09090B] text-white dark:bg-[#BEF264] dark:text-black font-bold'
+                  : ''
+              "
+              class="px-3 py-1.5 rounded-xl hover:text-black dark:hover:text-white transition-all cursor-pointer whitespace-nowrap"
+            >
+              {{ item.label }}
+            </button>
+          </li>
+        }
+      </ul>
+
+      <!-- Live Clock, Sound, Theme & Mobile Burger -->
+      <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+        <span class="hidden lg:inline-block font-mono text-xs text-zinc-500 mr-1">
+          เวลา: {{ currentTime || '00:00:00' }}
+        </span>
+
+        <!-- Sound Toggle -->
+        <button
+          type="button"
+          (click)="toggleSound()"
+          [attr.aria-label]="soundEnabled ? 'ปิดเสียง' : 'เปิดเสียง'"
+          [attr.aria-pressed]="soundEnabled"
+          class="w-9 h-9 sm:w-10 sm:h-10 rounded-full inline-flex items-center justify-center border transition-all cursor-pointer"
+          [ngClass]="
+            soundEnabled
+              ? 'bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white border-zinc-200 dark:border-zinc-700 hover:border-zinc-300 dark:hover:border-zinc-600'
+              : 'bg-zinc-100/60 dark:bg-zinc-900/60 text-zinc-400 border-zinc-200/70 dark:border-zinc-800'
+          "
+        >
+          <span class="material-symbols-outlined text-[18px] leading-none">
+            {{ soundEnabled ? 'volume_up' : 'volume_off' }}
+          </span>
+        </button>
+
+        <!-- Theme Toggle -->
+        <button
+          type="button"
+          (click)="toggleTheme()"
+          [attr.aria-label]="darkMode ? 'เปลี่ยนเป็นโหมดสว่าง' : 'เปลี่ยนเป็นโหมดมืด'"
+          class="w-9 h-9 sm:w-10 sm:h-10 rounded-full inline-flex items-center justify-center border transition-all cursor-pointer"
+          [ngClass]="
+            darkMode
+              ? 'bg-white text-zinc-950 border-white hover:bg-[#BEF264] hover:border-[#BEF264]'
+              : 'bg-zinc-950 text-white border-zinc-950 hover:bg-[#BEF264] hover:text-black hover:border-[#BEF264]'
+          "
+        >
+          <span class="material-symbols-outlined text-[18px] leading-none">
+            {{ darkMode ? 'light_mode' : 'dark_mode' }}
+          </span>
+        </button>
+
+        <!-- Burger Button (แสดงเฉพาะจอเล็ก < md) -->
+        <button
+          type="button"
+          (click)="toggleMobileMenu()"
+          [attr.aria-expanded]="mobileMenuOpen"
+          aria-label="เปิดเมนูนำทาง"
+          class="md:hidden w-9 h-9 rounded-full inline-flex items-center justify-center border border-zinc-200 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white transition-all cursor-pointer"
+        >
+          <span class="material-symbols-outlined text-[20px] leading-none">menu</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Full-Screen Menu Overlay (เฉพาะจอเล็กตอนกดเบอร์เกอร์) -->
+  @if (mobileMenuOpen) {
+    <div
+      class="fixed inset-0 z-50 md:hidden flex flex-col justify-between p-5 bg-[#FAFAFA]/98 dark:bg-[#09090B]/98 backdrop-blur-xl"
+    >
+      <div
+        class="flex items-center justify-between pt-1 pb-4 border-b border-zinc-200 dark:border-zinc-800"
+      >
+        <button
+          type="button"
+          (click)="selectMobileSection('home')"
+          class="font-extrabold tracking-tight text-lg cursor-pointer"
+        >
+          DEV<span class="text-emerald-500">.</span>PORTFOLIO
+        </button>
+
+        <button
+          type="button"
+          (click)="toggleMobileMenu()"
+          aria-label="ปิดเมนูนำทาง"
+          class="w-10 h-10 rounded-full inline-flex items-center justify-center border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#121215] text-zinc-900 dark:text-white cursor-pointer"
+        >
+          <span class="material-symbols-outlined text-[22px] leading-none">close</span>
+        </button>
+      </div>
+
+      <nav class="my-auto py-6 space-y-2">
+        <p
+          class="px-2 pb-2 font-mono text-[11px] font-bold tracking-[0.2em] text-zinc-400"
+        >
+          เมนูนำทาง
+        </p>
+
+        @for (item of navItems; track item.id; let idx = $index) {
+          <button
+            type="button"
+            (click)="selectMobileSection(item.id)"
+            [ngClass]="
+              activeSection === item.id
+                ? 'bg-[#09090B] text-white dark:bg-[#BEF264] dark:text-black'
+                : 'bg-white dark:bg-[#121215] text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800'
+            "
+            class="w-full flex items-center justify-between px-5 py-4 rounded-2xl text-left text-lg font-black tracking-tight transition-all cursor-pointer"
+          >
+            <span>{{ item.label }}</span>
+            <span class="font-mono text-xs opacity-60">0{{ idx + 1 }}</span>
+          </button>
+        }
+      </nav>
+
+      <div
+        class="pt-4 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between text-xs text-zinc-500 font-mono"
+      >
+        <span>เวลา: {{ currentTime || '00:00:00' }}</span>
+        <span>กรุงเทพฯ · GMT+7</span>
+      </div>
+    </div>
+  }
+
+  <!-- Main Content Slot -->
+  <main class="w-full">
+    <router-outlet></router-outlet>
+  </main>
+
+  <!-- Footer -->
+  <footer
+    class="max-w-5xl mx-auto px-3 sm:px-4 py-8 border-t border-zinc-200 dark:border-zinc-800 flex flex-col sm:flex-row items-center justify-between text-center sm:text-left text-xs text-zinc-500 gap-2"
+  >
+    <p>© 2569 เคารพ สงวนลิขสิทธิ์ทั้งหมด</p>
+    <p>กรุงเทพมหานคร, ประเทศไทย • พร้อมทำงานระยะไกล</p>
+  </footer>
+</div>

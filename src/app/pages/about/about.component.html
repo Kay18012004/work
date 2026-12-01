@@ -1,0 +1,391 @@
+<section
+  id="about"
+  style="font-family: 'Playpen Sans Thai', cursive"
+  class="space-y-6 sm:space-y-8 scroll-mt-24"
+>
+  <!-- หัวข้อหลัก -->
+  <div class="space-y-2">
+    <div class="flex items-center gap-2">
+      <span class="h-[3px] w-8 rounded-full bg-[#BEF264]"></span>
+      <p class="text-[11px] font-extrabold tracking-[0.2em] text-zinc-500 dark:text-zinc-400">
+        แนะนำตัว
+      </p>
+    </div>
+    <h2
+      class="text-4xl sm:text-6xl font-black tracking-tight text-zinc-950 dark:text-white leading-none"
+    >
+      About
+      
+    </h2>
+  </div>
+
+  <!-- แถวที่ 1: การ์ดแนะนำตัว (ซ้าย) + การ์ดรูปโปรไฟล์ (ขวา) -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
+    <!-- การ์ดข้อมูลและเรซูเม่ -->
+    <div
+      class="group/bio relative lg:col-span-8 rounded-[28px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#121215] p-6 sm:p-9 flex flex-col justify-between gap-8 overflow-hidden shadow-sm hover:shadow-xl hover:border-zinc-300 dark:hover:border-zinc-600 transition-all duration-300"
+    >
+      <!-- แสงตกแต่งพื้นหลัง -->
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-[#BEF264]/25 dark:bg-[#BEF264]/10 blur-3xl group-hover/bio:scale-125 transition-transform duration-700"
+      ></div>
+
+      <div class="relative space-y-4 sm:space-y-5">
+        <div
+          class="w-12 h-12 rounded-2xl bg-[#BEF264] text-black inline-flex items-center justify-center shadow-[0_8px_20px_-6px_rgba(190,242,100,0.8)] -rotate-6 group-hover/bio:rotate-0 transition-transform duration-300"
+        >
+          <span class="material-symbols-outlined text-[24px] leading-none">waving_hand</span>
+        </div>
+
+        <h3
+          class="text-2xl sm:text-4xl font-black tracking-tight text-zinc-950 dark:text-white leading-tight"
+        >
+          สวัสดีครับ
+          <span class="underline decoration-[#BEF264] decoration-4 underline-offset-4"
+            >ผม เคารพ </span
+          >
+        </h3>
+
+        <p class="text-sm sm:text-base font-semibold text-zinc-800 dark:text-zinc-200 max-w-2xl">
+          บัณฑิตจบใหม่ สาขาวิทยาการคอมพิวเตอร์ คณะวิทยาศาสตร์ มหาวิทยาลัยสยาม •
+          สนใจงานด้านการพัฒนาเว็บไซต์และส่วนติดต่อผู้ใช้
+        </p>
+
+        <p class="text-sm sm:text-base leading-relaxed text-zinc-600 dark:text-zinc-400 max-w-2xl">
+          มีพื้นฐานในการพัฒนาเว็บแอปพลิเคชันด้วย Angular, TypeScript และ Tailwind CSS
+          ควบคู่กับความเข้าใจด้านการวิเคราะห์และออกแบบระบบ การจัดการฐานข้อมูลเชิงสัมพันธ์ และการเชื่อมต่อระบบผ่าน
+          เอพีไอ รวมถึงผ่านการสอบรับรองมาตรฐานด้านเทคโนโลยีสารสนเทศและปัญญาประดิษฐ์เชิงสร้างสรรค์
+          พร้อมนำเทคโนโลยีสมัยใหม่มาประยุกต์ใช้เพื่อสร้างผลงานที่มีคุณภาพและใช้งานได้จริงครับ
+        </p>
+      </div>
+
+      <div class="relative">
+        <a
+          href="assets/resume.pdf"
+          download
+          class="group/btn w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-2xl bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 text-xs font-extrabold tracking-wider hover:bg-[#BEF264] hover:text-black dark:hover:bg-[#BEF264] dark:hover:text-black hover:shadow-[0_12px_28px_-8px_rgba(190,242,100,0.9)] active:scale-[0.98] transition-all duration-200"
+        >
+          <span
+            class="material-symbols-outlined text-[18px] leading-none group-hover/btn:translate-y-0.5 transition-transform"
+          >
+            download
+          </span>
+          <span>ดาวน์โหลดเรซูเม่</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- การ์ดรูปโปรไฟล์ -->
+    <div
+      class="group/portrait lg:col-span-4 rounded-[30px] border border-zinc-200 dark:border-zinc-800 bg-zinc-100 dark:bg-[#16161A] shadow-md hover:shadow-2xl overflow-hidden relative min-h-[380px] sm:min-h-[420px] lg:h-full flex flex-col justify-end p-3.5 sm:p-4 transition-shadow duration-300"
+    >
+      <img
+        src="assets/img/ตัวเอง.jpg"
+        alt="เคารพ ใจเย็น"
+        class="absolute inset-0 w-full h-full object-cover object-[40%_50%] -translate-y-2  transition-transform duration-700 ease-out"
+      />
+      <div
+        class="absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-transparent pointer-events-none"
+      ></div>
+
+      <!-- แถบสถานะด้านล่าง -->
+      <div
+        class="relative z-10 rounded-2xl bg-zinc-900/80 dark:bg-zinc-950/80 backdrop-blur-xl px-3.5 sm:px-4 py-3 flex items-center justify-between gap-2.5 sm:gap-3 border border-white/10 shadow-lg"
+      >
+        <div class="min-w-0">
+          <p class="text-sm font-bold text-white truncate">เคารพ ใจเย็น</p>
+          <p
+            class="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-zinc-300"
+          >
+            <span class="relative flex h-2 w-2">
+              <span
+                class="absolute inline-flex h-full w-full rounded-full bg-[#BEF264] opacity-75 animate-ping"
+              ></span>
+              <span class="relative inline-flex h-2 w-2 rounded-full bg-[#BEF264]"></span>
+            </span>
+            พร้อมร่วมงาน
+          </p>
+        </div>
+
+        <a
+          href="#contact"
+          (click)="scrollToContact($event)"
+          class="shrink-0 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-white text-zinc-950 text-[11px] font-extrabold tracking-wider hover:bg-[#BEF264] hover:shadow-[0_8px_20px_-6px_rgba(190,242,100,0.9)] active:scale-95 transition-all duration-200"
+        >
+          ติดต่อ
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
+    <!-- การ์ดประวัติการศึกษา (ซ้าย) -->
+    <div
+      class="lg:col-span-5 rounded-[28px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#121215] p-6 sm:p-7 flex flex-col justify-between gap-6 shadow-sm hover:shadow-xl hover:border-zinc-300 dark:hover:border-zinc-600 transition-all duration-300"
+    >
+      <div class="space-y-5">
+        <!-- แถวบน: โลโก้มหาวิทยาลัย + ป้ายสถานะ -->
+        <div class="flex items-center justify-between gap-3">
+          <div
+            class="w-12 h-12 rounded-full border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 p-1.5 inline-flex items-center justify-center overflow-hidden shrink-0"
+          >
+            <img
+              src="assets/img/logo.png"
+              alt="โลโก้มหาวิทยาลัยสยาม"
+              class="w-full h-full object-contain"
+            />
+          </div>
+
+          <span
+            class="px-3.5 py-1.5 rounded-full bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 text-[10px] font-extrabold tracking-wider uppercase"
+          >
+            สำเร็จการศึกษา
+          </span>
+        </div>
+
+        <!-- ชื่อคณะ / มหาวิทยาลัย / สาขา -->
+        <div class="space-y-1">
+          <p class="text-[11px] font-bold tracking-[0.12em] text-zinc-500 dark:text-zinc-400">
+            คณะวิทยาศาสตร์ • มหาวิทยาลัยสยาม
+          </p>
+          <h3
+            class="text-2xl sm:text-3xl font-black tracking-tight text-zinc-950 dark:text-white leading-tight"
+          >
+            วิทยาการคอมพิวเตอร์
+          </h3>
+        </div>
+
+        <!-- รายวิชาที่เกี่ยวข้อง -->
+        <div class="space-y-2.5 pt-1">
+          <p class="text-[10px] font-extrabold tracking-[0.16em] text-zinc-400 uppercase">
+            รายวิชาและทักษะที่เกี่ยวข้อง:
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <span
+              *ngFor="
+                let course of [
+                  'การเขียนโปรแกรมเว็บ',
+                  'ระบบฐานข้อมูล',
+                  'การออกแบบและพัฒนาเว็บแอปพลิเคชัน UI/UX',
+                ]
+              "
+              class="px-3 py-1.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 text-xs font-semibold text-zinc-700 dark:text-zinc-300 hover:bg-[#BEF264] hover:text-black hover:border-[#BEF264] transition-colors cursor-default"
+            >
+              {{ course }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- เส้นคั่น + จุดเด่นด้านล่าง -->
+      <div
+        class="pt-4 border-t border-zinc-200 dark:border-zinc-800 flex items-baseline justify-between gap-3"
+      >
+        <span
+          class="text-[10px] font-extrabold tracking-[0.12em] text-right text-zinc-500 dark:text-zinc-400 leading-tight"
+        >
+          ผ่านการรับรองมาตรฐาน
+          <span class="font-semibold text-zinc-400">พร้อมเรียนรู้ต่อเนื่อง</span>
+        </span>
+      </div>
+    </div>
+
+    <!-- การ์ดเทคโนโลยีและเครื่องมือ (ขวา) -->
+    <div
+      class="lg:col-span-7 rounded-[28px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#121215] p-6 sm:p-7 flex flex-col justify-between gap-5 shadow-sm hover:shadow-xl hover:border-zinc-300 dark:hover:border-zinc-600 transition-all duration-300"
+    >
+      <!-- หัวข้อการ์ด -->
+      <div class="pb-4 border-b border-zinc-200 dark:border-zinc-800 flex items-center gap-3">
+        <div
+          class="w-10 h-10 rounded-xl bg-zinc-950 dark:bg-[#BEF264] text-white dark:text-black inline-flex items-center justify-center font-mono text-xs font-extrabold shrink-0"
+        >
+          &gt;_
+        </div>
+        <h3
+          class="text-lg sm:text-xl font-black tracking-tight text-zinc-950 dark:text-white uppercase"
+        >
+          เทคโนโลยีและเครื่องมือ
+        </h3>
+      </div>
+
+      <!-- หมวดหมู่ย่อย -->
+      <div class="space-y-4">
+        <!-- หมวด 1: ภาษาและฐานข้อมูล -->
+        <div class="space-y-2">
+          <p class="text-[10px] font-extrabold tracking-[0.16em] text-zinc-400 uppercase">
+            ภาษาและฐานข้อมูล
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <span
+              *ngFor="
+                let item of [
+                  { name: 'HTML5', slug: 'html5' },
+                  { name: 'CSS3', slug: 'css3' },
+                  { name: 'JavaScript', slug: 'javascript' },
+                  { name: 'TypeScript', slug: 'typescript' },
+                  { name: 'PostgreSQL', slug: 'postgresql' },
+                ]
+              "
+              class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 text-xs font-semibold text-zinc-800 dark:text-zinc-200 hover:border-[#BEF264] hover:bg-[#BEF264]/15 transition-colors cursor-default"
+            >
+              <img
+                [src]="
+                  'https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/' +
+                  item.slug +
+                  '/default.svg'
+                "
+                [alt]="item.name"
+                class="w-4 h-4 object-contain"
+              />
+              <span>{{ item.name }}</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- หมวด 2: เฟรมเวิร์กและส่วนติดต่อผู้ใช้ -->
+        <div class="space-y-2">
+          <p class="text-[10px] font-extrabold tracking-[0.16em] text-zinc-400 uppercase">
+            เฟรมเวิร์กและส่วนติดต่อผู้ใช้
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <span
+              *ngFor="
+                let item of [
+                  { name: 'Angular', slug: 'angular' },
+                  { name: 'Tailwind CSS', slug: 'tailwindcss' },
+                  { name: 'Bootstrap', slug: 'bootstrap' },
+                ]
+              "
+              class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 text-xs font-semibold text-zinc-800 dark:text-zinc-200 hover:border-[#BEF264] hover:bg-[#BEF264]/15 transition-colors cursor-default"
+            >
+              <img
+                [src]="
+                  'https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/' +
+                  item.slug +
+                  '/default.svg'
+                "
+                [alt]="item.name"
+                class="w-4 h-4 object-contain"
+              />
+              <span>{{ item.name }}</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- หมวด 3: เครื่องมือพัฒนาและออกแบบ -->
+        <div class="space-y-2">
+          <p class="text-[10px] font-extrabold tracking-[0.16em] text-zinc-400 uppercase">
+            เครื่องมือพัฒนาและออกแบบ
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <span
+              *ngFor="
+                let item of [
+                  { name: 'Git', slug: 'git' },
+                  { name: 'GitHub', slug: 'github' },
+                  { name: 'Figma', slug: 'figma' },
+                  { name: 'VS Code', slug: 'visual-studio-code' },
+                  { name: 'Postman', slug: 'postman' },
+                ]
+              "
+              class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 text-xs font-semibold text-zinc-800 dark:text-zinc-200 hover:border-[#BEF264] hover:bg-[#BEF264]/15 transition-colors cursor-default"
+            >
+              <img
+                [src]="
+                  'https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/' +
+                  item.slug +
+                  '/default.svg'
+                "
+                [alt]="item.name"
+                class="w-4 h-4 object-contain"
+              />
+              <span>{{ item.name }}</span>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- แถบเครื่องมือและเทคโนโลยี -->
+  <div class="space-y-5 py-2 sm:py-4">
+    <!-- <div class="flex items-center justify-center gap-4">
+      <span
+        class="h-px flex-1 max-w-[120px] bg-gradient-to-r from-transparent to-zinc-300 dark:to-zinc-700"
+      ></span>
+      <div class="flex items-center gap-2.5">
+        <span
+          class="w-8 h-8 rounded-lg bg-zinc-950 dark:bg-[#BEF264] text-white dark:text-black inline-flex items-center justify-center font-mono text-xs font-bold"
+        >
+          &gt;_
+        </span>
+        <h3
+          class="text-sm sm:text-base font-black tracking-[0.15em] text-zinc-950 dark:text-white"
+        >
+          เทคโนโลยีและเครื่องมือที่ใช้
+        </h3>
+      </div>
+      <span
+        class="h-px flex-1 max-w-[120px] bg-gradient-to-l from-transparent to-zinc-300 dark:to-zinc-700"
+      ></span>
+    </div> -->
+
+    <div
+      class="logo-loop-wrapper relative overflow-hidden py-2"
+      style="
+        -webkit-mask-image: linear-gradient(
+          to right,
+          transparent,
+          black 8%,
+          black 92%,
+          transparent
+        );
+        mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+      "
+    >
+      <div class="animate-logo-loop items-center">
+        <div
+          *ngFor="let copy of [0, 1]"
+          class="flex items-center gap-3.5 pr-3.5 shrink-0"
+          [attr.aria-hidden]="copy === 1 ? 'true' : null"
+        >
+          <span
+            *ngFor="
+              let tech of [
+                { name: 'HTML5', slug: 'html5' },
+                { name: 'CSS3', slug: 'css3' },
+                { name: 'TypeScript', slug: 'typescript' },
+                { name: 'JavaScript', slug: 'javascript' },
+                { name: 'PostgreSQL', slug: 'postgresql' },
+                { name: 'Angular', slug: 'angular' },
+                { name: 'Tailwind CSS', slug: 'tailwindcss' },
+                { name: 'Bootstrap', slug: 'bootstrap' },
+                { name: 'Git', slug: 'git' },
+                { name: 'GitHub', slug: 'github' },
+                { name: 'Figma', slug: 'figma' },
+                { name: 'Visual Studio Code', slug: 'visual-studio-code' },
+                { name: 'Postman', slug: 'postman' },
+              ]
+            "
+            [title]="tech.name"
+            class="w-12 h-12 rounded-full border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#121215] shadow-sm inline-flex items-center justify-center shrink-0 hover:border-[#BEF264] hover:shadow-[0_8px_20px_-8px_rgba(190,242,100,0.8)] hover:-translate-y-0.5 transition-all duration-200"
+          >
+            <img
+              [src]="
+                'https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/' +
+                tech.slug +
+                '/default.svg'
+              "
+              [alt]="copy === 0 ? tech.name : ''"
+              width="22"
+              height="22"
+              loading="lazy"
+              class="w-[22px] h-[22px] object-contain"
+            />
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
