@@ -7,6 +7,11 @@ export const routes: Routes = [
     component: MainLayoutComponent,
     children: [
       {
+        path: '',
+        redirectTo: 'home',
+        pathMatch: 'full',
+      },
+      {
         path: 'home',
         loadComponent: () => import('./pages/home/home.component').then((m) => m.HomeComponent),
       },
@@ -27,14 +32,19 @@ export const routes: Routes = [
       {
         path: 'certifications',
         loadComponent: () =>
-          import('./pages/certifications/certifications.component').then((m) => m.CertificationsComponent),
+          import('./pages/certifications/certifications.component').then(
+            (m) => m.CertificationsComponent
+          ),
       },
       {
         path: 'contact',
         loadComponent: () =>
           import('./pages/contact/contact.component').then((m) => m.ContactComponent),
       },
+      {
+        path: '**',
+        redirectTo: 'home',
+      },
     ],
   },
 ];
-
