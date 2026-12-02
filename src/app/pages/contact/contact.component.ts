@@ -37,7 +37,7 @@ export interface VisitorComment {
   message: string;
   createdAt: string;
   timestamp: number;
-  authorUid: string;
+  authorUid: string | null;
   authorEmail?: string | null;
   authorPhoto?: string | null;
   likes?: number;
@@ -54,6 +54,7 @@ const firebaseConfig = {
 };
 
 const LIKED_STORAGE_KEY = 'guestbook_liked_ids_v1';
+const ADMIN_EMAIL = 'ka0634050473@gmail.com';
 
 @Component({
   selector: 'app-contact',
@@ -156,12 +157,19 @@ export class ContactComponent implements OnInit, OnDestroy {
     return item.id;
   }
 
+  get isAdmin(): boolean {
+    return Boolean(
+      this.currentUser?.email &&
+        this.currentUser.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()
+    );
+  }
+
   isMine(item: VisitorComment): boolean {
-    return Boolean(this.currentUser && item.authorUid === this.currentUser.uid);
+    return Boolean(this.currentUser && item.authorUid && item.authorUid === this.currentUser.uid);
   }
 
   canDelete(item: VisitorComment): boolean {
-    return Boolean(item.id && this.isMine(item));
+    return Boolean(item.id && (this.isAdmin || this.isMine(item)));
   }
 
   hasAvatar(item: VisitorComment): boolean {
@@ -191,37 +199,41 @@ export class ContactComponent implements OnInit, OnDestroy {
     const id = item.id;
     if (!id) return;
 
-    const alreadyLiked = this.likedIds.has(id);
+    const wasLiked = this.likedIds.has(id);
     const prevLikes = this.likeCount(item);
+    const nextLikes = wasLiked ? Math.max(0, prevLikes - 1) : prevLikes + 1;
+    const delta = wasLiked ? -1 : 1;
 
-    // กดครั้งแรกให้บวก 1 ใน Firestore และจำไว้ในเครื่องนี้
-    if (!alreadyLiked) {
+    if (wasLiked) {
+      this.likedIds.delete(id);
+    } else {
       this.likedIds.add(id);
-      this.saveLikedIds();
-      this.setLocalLikes(id, prevLikes + 1);
+      this.poppingId = id;
+      setTimeout(() => {
+        if (this.poppingId === id) {
+          this.poppingId = null;
+          this.cdr.detectChanges();
+        }
+      }, 650);
     }
-
-    this.poppingId = id;
+    this.saveLikedIds();
+    this.setLocalLikes(id, nextLikes);
     this.cdr.detectChanges();
-    setTimeout(() => {
-      if (this.poppingId === id) {
-        this.poppingId = null;
-        this.cdr.detectChanges();
-      }
-    }, 650);
 
-    if (!alreadyLiked) {
-      updateDoc(doc(this.db, 'comments', id), {
-        likes: increment(1),
-      }).catch((err) => {
-        console.error('Send heart failed:', err);
+    updateDoc(doc(this.db, 'comments', id), {
+      likes: increment(delta),
+    }).catch((err) => {
+      console.error('Toggle heart failed:', err);
+      if (wasLiked) {
+        this.likedIds.add(id);
+      } else {
         this.likedIds.delete(id);
-        this.saveLikedIds();
-        this.setLocalLikes(id, prevLikes);
-        this.cdr.detectChanges();
-        window.alert('กดใจไม่สำเร็จ กรุณาลองใหม่อีกครั้ง');
-      });
-    }
+      }
+      this.saveLikedIds();
+      this.setLocalLikes(id, prevLikes);
+      this.cdr.detectChanges();
+      window.alert('อัปเดตการกดใจไม่สำเร็จ กรุณาลองใหม่อีกครั้ง');
+    });
   }
 
   private setLocalLikes(id: string, nextLikes: number): void {
@@ -276,20 +288,15 @@ export class ContactComponent implements OnInit, OnDestroy {
     }
   }
 
-  async addComment(): Promise<void> {
-    if (!this.currentUser) {
-      await this.loginWithGoogle();
-      if (!this.currentUser) return;
-    }
-
+  addComment(): void {
     const name = this.visitorName.trim();
     const message = this.visitorMessage.trim();
     if (!name || !message) return;
 
-    const uid = this.currentUser.uid;
-    const email = this.currentUser.email ?? null;
-    const photo = this.currentUser.photoURL ?? null;
-    const defaultName = this.currentUser.displayName || '';
+    const uid = this.currentUser?.uid ?? null;
+    const email = this.currentUser?.email ?? null;
+    const photo = this.currentUser?.photoURL ?? null;
+    const defaultName = this.currentUser?.displayName || '';
     const role = this.visitorRole.trim() || 'ผู้เยี่ยมชม';
     const now = Date.now();
     const formattedDate = new Date(now).toLocaleDateString('th-TH', {
@@ -324,7 +331,7 @@ export class ContactComponent implements OnInit, OnDestroy {
       if (!this.visitorRole.trim() && role !== 'ผู้เยี่ยมชม') this.visitorRole = role;
       if (!this.visitorMessage.trim()) this.visitorMessage = message;
       this.cdr.detectChanges();
-      window.alert('ส่งข้อความไม่สำเร็จ กรุณาตรวจสอบสิทธิ์หรือลองใหม่อีกครั้ง');
+      window.alert('ส่งข้อความไม่สำเร็จ กรุณาลองใหม่อีกครั้ง');
     });
   }
 

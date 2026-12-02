@@ -393,10 +393,10 @@
           </span>
           <div class="min-w-0">
             <p class="text-xs font-bold text-zinc-900 dark:text-white truncate">
-              {{ currentUser ? (currentUser.displayName || currentUser.email) : 'ยืนยันตัวตนด้วย Google' }}
+              {{ currentUser ? (currentUser.displayName || currentUser.email) : 'ไม่ล็อกอินก็เม้นได้' }}
             </p>
             <p class="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
-              {{ currentUser ? 'ลบข้อความของบัญชีได้' : 'กดใจได้โดยไม่ต้องล็อกอิน' }}
+              {{ isAdmin ? 'โหมดแอดมิน — ลบได้ทุกข้อความ' : (currentUser ? 'ลบข้อความของบัญชีได้' : 'ล็อกอิน Google เพื่อแสดงรูปและลบเม้นตัวเอง') }}
             </p>
           </div>
         </div>
@@ -516,8 +516,8 @@
                 *ngIf="canDelete(item)"
                 type="button"
                 (click)="deleteComment(item.id)"
-                aria-label="ลบข้อความของฉัน"
-                title="ลบข้อความของฉัน"
+                [attr.aria-label]="isAdmin ? 'ลบข้อความนี้ (แอดมิน)' : 'ลบข้อความของฉัน'"
+                [attr.title]="isAdmin ? 'ลบข้อความนี้ (แอดมิน)' : 'ลบข้อความของฉัน'"
                 class="w-8 h-8 rounded-full inline-flex items-center justify-center border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 hover:bg-rose-500 hover:text-white hover:border-rose-500 dark:hover:bg-rose-500 dark:hover:text-white dark:hover:border-rose-500 transition-colors cursor-pointer"
               >
                 <span class="material-symbols-outlined text-[16px] leading-none">delete</span>
@@ -535,8 +535,8 @@
             <button
               type="button"
               (click)="sendHeart(item)"
-              [attr.aria-label]="isLiked(item) ? 'กดใจแล้ว' : 'กดใจให้ข้อความนี้'"
-              [attr.title]="isLiked(item) ? 'กดใจแล้ว' : 'กดใจให้ข้อความนี้'"
+              [attr.aria-label]="isLiked(item) ? 'ยกเลิกการกดใจ' : 'กดใจให้ข้อความนี้'"
+              [attr.title]="isLiked(item) ? 'ยกเลิกการกดใจ' : 'กดใจให้ข้อความนี้'"
               class="relative inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-bold tabular-nums transition-all cursor-pointer"
               [ngClass]="
                 isLiked(item)
