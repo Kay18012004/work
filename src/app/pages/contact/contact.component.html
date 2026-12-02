@@ -286,40 +286,6 @@
         </h3>
       </div>
 
-      <!-- สถานะล็อกอิน Google -->
-      <div
-        class="flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900"
-      >
-        <div class="min-w-0">
-          <p class="text-xs font-bold text-zinc-900 dark:text-white truncate">
-            {{ currentUser ? (currentUser.displayName || currentUser.email) : 'ยังไม่ได้ล็อกอิน Google' }}
-          </p>
-          <p class="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
-            {{ currentUser ? 'ล็อกอินแล้ว — ลบได้เฉพาะข้อความของบัญชีนี้' : 'ล็อกอินก่อนส่งเพื่อยืนยันสิทธิ์ลบข้อความของตัวเอง' }}
-          </p>
-        </div>
-
-        <button
-          *ngIf="!currentUser"
-          type="button"
-          [disabled]="isAuthLoading"
-          (click)="loginWithGoogle()"
-          class="shrink-0 px-3 py-1.5 rounded-xl bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 text-[11px] font-extrabold hover:bg-[#BEF264] hover:text-black disabled:opacity-40 transition-colors cursor-pointer"
-        >
-          {{ isAuthLoading ? 'กำลังเข้าสู่ระบบ...' : 'ล็อกอิน Google' }}
-        </button>
-
-        <button
-          *ngIf="currentUser"
-          type="button"
-          [disabled]="isAuthLoading"
-          (click)="logoutGoogle()"
-          class="shrink-0 px-3 py-1.5 rounded-xl border border-zinc-300 dark:border-zinc-700 text-[11px] font-bold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200/60 dark:hover:bg-zinc-800 disabled:opacity-40 transition-colors cursor-pointer"
-        >
-          ออกจากระบบ
-        </button>
-      </div>
-
       <div class="space-y-4">
         <div>
           <label
@@ -381,8 +347,88 @@
         class="w-full inline-flex items-center justify-center gap-2 py-3.5 rounded-2xl bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 text-xs font-extrabold tracking-wider hover:bg-[#BEF264] hover:text-black dark:hover:bg-[#BEF264] dark:hover:text-black hover:shadow-[0_12px_28px_-8px_rgba(190,242,100,0.9)] active:scale-[0.98] disabled:opacity-40 disabled:pointer-events-none transition-all duration-200 cursor-pointer"
       >
         <span class="material-symbols-outlined text-[18px] leading-none">send</span>
-        {{ isSubmitting ? 'กำลังส่ง...' : (currentUser ? 'ส่งข้อความ' : 'ล็อกอิน Google แล้วส่งข้อความ') }}
+        {{ isSubmitting ? 'กำลังส่ง...' : 'ส่งข้อความ' }}
       </button>
+
+      <!-- สถานะล็อกอิน Google ด้านล่างฟอร์ม -->
+      <div
+        class="flex items-center justify-between gap-3 pt-3 border-t border-zinc-200/80 dark:border-zinc-800"
+      >
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span
+            class="w-8 h-8 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 inline-flex items-center justify-center shrink-0"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                fill="#4285F4"
+                d="M23.49 12.275c0-.85-.075-1.675-.215-2.475H12v4.69h6.45c-.28 1.49-1.125 2.755-2.395 3.6v2.99h3.875c2.265-2.085 3.56-5.16 3.56-8.805z"
+              />
+              <path
+                fill="#34A853"
+                d="M12 24c3.24 0 5.955-1.075 7.94-2.91l-3.875-2.99c-1.075.72-2.45 1.15-4.065 1.15-3.125 0-5.77-2.11-6.715-4.945H1.28v3.085C3.255 21.31 7.31 24 12 24z"
+              />
+              <path
+                fill="#FBBC05"
+                d="M5.285 14.305c-.24-.72-.38-1.49-.38-2.305s.14-1.585.38-2.305V6.61H1.28C.465 8.235 0 10.065 0 12s.465 3.765 1.28 5.39l4.005-3.085z"
+              />
+              <path
+                fill="#EA4335"
+                d="M12 4.75c1.76 0 3.34.605 4.585 1.795l3.435-3.435C17.95 1.19 15.235 0 12 0 7.31 0 3.255 2.69 1.28 6.61l4.005 3.085c.945-2.835 3.59-4.945 6.715-4.945z"
+              />
+            </svg>
+          </span>
+          <div class="min-w-0">
+            <p class="text-xs font-bold text-zinc-900 dark:text-white truncate">
+              {{ currentUser ? (currentUser.displayName || currentUser.email) : 'ยืนยันตัวตนด้วย Google' }}
+            </p>
+            <p class="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
+              {{ currentUser ? 'ลบข้อความของบัญชีนี้ได้' : 'ล็อกอินเพื่อส่งและลบข้อความของคุณ' }}
+            </p>
+          </div>
+        </div>
+
+        <button
+          *ngIf="!currentUser"
+          type="button"
+          [disabled]="isAuthLoading"
+          (click)="loginWithGoogle()"
+          aria-label="เข้าสู่ระบบด้วย Google"
+          title="เข้าสู่ระบบด้วย Google"
+          class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-zinc-900 dark:text-white text-[11px] font-extrabold hover:border-[#BEF264] hover:bg-[#BEF264]/15 disabled:opacity-40 transition-all cursor-pointer"
+        >
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              fill="#4285F4"
+              d="M23.49 12.275c0-.85-.075-1.675-.215-2.475H12v4.69h6.45c-.28 1.49-1.125 2.755-2.395 3.6v2.99h3.875c2.265-2.085 3.56-5.16 3.56-8.805z"
+            />
+            <path
+              fill="#34A853"
+              d="M12 24c3.24 0 5.955-1.075 7.94-2.91l-3.875-2.99c-1.075.72-2.45 1.15-4.065 1.15-3.125 0-5.77-2.11-6.715-4.945H1.28v3.085C3.255 21.31 7.31 24 12 24z"
+            />
+            <path
+              fill="#FBBC05"
+              d="M5.285 14.305c-.24-.72-.38-1.49-.38-2.305s.14-1.585.38-2.305V6.61H1.28C.465 8.235 0 10.065 0 12s.465 3.765 1.28 5.39l4.005-3.085z"
+            />
+            <path
+              fill="#EA4335"
+              d="M12 4.75c1.76 0 3.34.605 4.585 1.795l3.435-3.435C17.95 1.19 15.235 0 12 0 7.31 0 3.255 2.69 1.28 6.61l4.005 3.085c.945-2.835 3.59-4.945 6.715-4.945z"
+            />
+          </svg>
+          <span>{{ isAuthLoading ? '...' : 'เข้าสู่ระบบ' }}</span>
+        </button>
+
+        <button
+          *ngIf="currentUser"
+          type="button"
+          [disabled]="isAuthLoading"
+          (click)="logoutGoogle()"
+          aria-label="ออกจากระบบ"
+          title="ออกจากระบบ"
+          class="shrink-0 px-3 py-1.5 rounded-xl border border-zinc-300 dark:border-zinc-700 text-[11px] font-bold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200/60 dark:hover:bg-zinc-800 disabled:opacity-40 transition-colors cursor-pointer"
+        >
+          ออก
+        </button>
+      </div>
     </form>
 
     <!-- รายการความคิดเห็น -->
