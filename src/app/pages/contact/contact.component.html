@@ -286,6 +286,40 @@
         </h3>
       </div>
 
+      <!-- สถานะล็อกอิน Google -->
+      <div
+        class="flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900"
+      >
+        <div class="min-w-0">
+          <p class="text-xs font-bold text-zinc-900 dark:text-white truncate">
+            {{ currentUser ? (currentUser.displayName || currentUser.email) : 'ยังไม่ได้ล็อกอิน Google' }}
+          </p>
+          <p class="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
+            {{ currentUser ? 'ล็อกอินแล้ว — ลบได้เฉพาะข้อความของบัญชีนี้' : 'ล็อกอินก่อนส่งเพื่อยืนยันสิทธิ์ลบข้อความของตัวเอง' }}
+          </p>
+        </div>
+
+        <button
+          *ngIf="!currentUser"
+          type="button"
+          [disabled]="isAuthLoading"
+          (click)="loginWithGoogle()"
+          class="shrink-0 px-3 py-1.5 rounded-xl bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 text-[11px] font-extrabold hover:bg-[#BEF264] hover:text-black disabled:opacity-40 transition-colors cursor-pointer"
+        >
+          {{ isAuthLoading ? 'กำลังเข้าสู่ระบบ...' : 'ล็อกอิน Google' }}
+        </button>
+
+        <button
+          *ngIf="currentUser"
+          type="button"
+          [disabled]="isAuthLoading"
+          (click)="logoutGoogle()"
+          class="shrink-0 px-3 py-1.5 rounded-xl border border-zinc-300 dark:border-zinc-700 text-[11px] font-bold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200/60 dark:hover:bg-zinc-800 disabled:opacity-40 transition-colors cursor-pointer"
+        >
+          ออกจากระบบ
+        </button>
+      </div>
+
       <div class="space-y-4">
         <div>
           <label
@@ -343,11 +377,11 @@
 
       <button
         type="submit"
-        [disabled]="!visitorName.trim() || !visitorMessage.trim() || isSubmitting"
+        [disabled]="!visitorName.trim() || !visitorMessage.trim() || isSubmitting || isAuthLoading"
         class="w-full inline-flex items-center justify-center gap-2 py-3.5 rounded-2xl bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 text-xs font-extrabold tracking-wider hover:bg-[#BEF264] hover:text-black dark:hover:bg-[#BEF264] dark:hover:text-black hover:shadow-[0_12px_28px_-8px_rgba(190,242,100,0.9)] active:scale-[0.98] disabled:opacity-40 disabled:pointer-events-none transition-all duration-200 cursor-pointer"
       >
         <span class="material-symbols-outlined text-[18px] leading-none">send</span>
-        {{ isSubmitting ? 'กำลังส่ง...' : 'ส่งข้อความ' }}
+        {{ isSubmitting ? 'กำลังส่ง...' : (currentUser ? 'ส่งข้อความ' : 'ล็อกอิน Google แล้วส่งข้อความ') }}
       </button>
     </form>
 

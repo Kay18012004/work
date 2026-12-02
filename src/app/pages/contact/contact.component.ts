@@ -9,6 +9,14 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { initializeApp } from 'firebase/app';
 import {
+  getAuth,
+  GoogleAuthProvider,
+  signInWithPopup,
+  signOut,
+  onAuthStateChanged,
+  User,
+} from 'firebase/auth';
+import {
   getFirestore,
   collection,
   deleteDoc,
@@ -27,7 +35,8 @@ export interface VisitorComment {
   message: string;
   createdAt: string;
   timestamp: number;
-  authorKey?: string;
+  authorUid: string;
+  authorEmail?: string | null;
 }
 
 const firebaseConfig = {
@@ -40,8 +49,6 @@ const firebaseConfig = {
   measurementId: 'G-LHLGBMC8MT',
 };
 
-const AUTHOR_STORAGE_KEY = 'guestbook_author_key_v1';
-
 @Component({
   selector: 'app-contact',
   standalone: true,
@@ -50,24 +57,35 @@ const AUTHOR_STORAGE_KEY = 'guestbook_author_key_v1';
 })
 export class ContactComponent implements OnInit, OnDestroy {
   private app = initializeApp(firebaseConfig);
+  private auth = getAuth(this.app);
   private db = getFirestore(this.app);
   private commentsRef = collection(this.db, 'comments');
   private cdr = inject(ChangeDetectorRef);
-  private unsubscribe?: Unsubscribe;
+  private unsubscribeComments?: Unsubscribe;
+  private unsubscribeAuth?: Unsubscribe;
 
-  readonly myAuthorKey = this.getOrCreateAuthorKey();
-
+  currentUser: User | null = null;
   copied = false;
-  isSubmitting = false; // ไม่ได้ใช้แล้ว เก็บไว้เพื่อให้ HTML เดิมยังทำงานได้
-  deletingId: string | null = null; // ไม่ได้ใช้แล้ว เก็บไว้เพื่อให้ HTML เดิมยังทำงานได้
+  isAuthLoading = false;
+  isSubmitting = false;
+  deletingId: string | null = null;
+
   visitorName = '';
   visitorRole = '';
   visitorMessage = '';
   comments: VisitorComment[] = [];
 
   ngOnInit(): void {
+    this.unsubscribeAuth = onAuthStateChanged(this.auth, (user) => {
+      this.currentUser = user;
+      if (user && !this.visitorName.trim() && user.displayName) {
+        this.visitorName = user.displayName;
+      }
+      this.cdr.detectChanges();
+    });
+
     const q = query(this.commentsRef, orderBy('timestamp', 'desc'));
-    this.unsubscribe = onSnapshot(q, (snapshot) => {
+    this.unsubscribeComments = onSnapshot(q, (snapshot) => {
       this.comments = snapshot.docs.map((d) => ({
         id: d.id,
         ...(d.data() as Omit<VisitorComment, 'id'>),
@@ -77,18 +95,57 @@ export class ContactComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.unsubscribe?.();
+    this.unsubscribeComments?.();
+    this.unsubscribeAuth?.();
   }
 
   canDelete(item: VisitorComment): boolean {
-    return Boolean(item.id && item.authorKey && item.authorKey === this.myAuthorKey);
+    return Boolean(this.currentUser && item.id && item.authorUid === this.currentUser.uid);
   }
 
-  addComment(): void {
+  async loginWithGoogle(): Promise<void> {
+    if (this.isAuthLoading) return;
+    this.isAuthLoading = true;
+    this.cdr.detectChanges();
+    try {
+      const provider = new GoogleAuthProvider();
+      await signInWithPopup(this.auth, provider);
+    } catch (err) {
+      console.error('Google sign-in failed:', err);
+      window.alert('ล็อกอิน Google ไม่สำเร็จ กรุณาลองใหม่อีกครั้ง');
+    } finally {
+      this.isAuthLoading = false;
+      this.cdr.detectChanges();
+    }
+  }
+
+  async logoutGoogle(): Promise<void> {
+    if (this.isAuthLoading) return;
+    this.isAuthLoading = true;
+    this.cdr.detectChanges();
+    try {
+      await signOut(this.auth);
+    } catch (err) {
+      console.error('Sign-out failed:', err);
+    } finally {
+      this.isAuthLoading = false;
+      this.cdr.detectChanges();
+    }
+  }
+
+  async addComment(): Promise<void> {
+    if (!this.currentUser) {
+      await this.loginWithGoogle();
+      if (!this.currentUser) return;
+    }
+
     const name = this.visitorName.trim();
     const message = this.visitorMessage.trim();
-    if (!name || !message) return;
+    if (!name || !message || this.isSubmitting) return;
 
+    const uid = this.currentUser.uid;
+    const email = this.currentUser.email ?? null;
+    const defaultName = this.currentUser.displayName || '';
     const role = this.visitorRole.trim() || 'ผู้เยี่ยมชม';
     const now = Date.now();
     const formattedDate = new Date(now).toLocaleDateString('th-TH', {
@@ -97,7 +154,6 @@ export class ContactComponent implements OnInit, OnDestroy {
       year: 'numeric',
     });
 
-    // สร้าง id ล่วงหน้า เพื่อให้ข้อความที่โชว์ทันทีกับข้อมูลจาก Firestore เป็นรายการเดียวกัน (ไม่ซ้ำ)
     const docRef = doc(this.commentsRef);
     const data: Omit<VisitorComment, 'id'> = {
       name,
@@ -105,61 +161,60 @@ export class ContactComponent implements OnInit, OnDestroy {
       message,
       createdAt: formattedDate,
       timestamp: now,
-      authorKey: this.myAuthorKey,
+      authorUid: uid,
+      authorEmail: email,
     };
 
-    // แสดงทันที + เคลียร์ฟอร์มทันที
+    const previousComments = this.comments;
     this.comments = [{ id: docRef.id, ...data }, ...this.comments];
-    this.visitorName = '';
+    this.visitorName = defaultName;
     this.visitorRole = '';
     this.visitorMessage = '';
+    this.isSubmitting = true;
+    this.cdr.detectChanges();
 
-    // ส่งไปเบื้องหลัง ไม่ต้องรอ
-    setDoc(docRef, data).catch((err) => {
+    try {
+      await setDoc(docRef, data);
+    } catch (err) {
       console.error('Add comment failed:', err);
-      this.comments = this.comments.filter((c) => c.id !== docRef.id);
-      if (!this.visitorName) this.visitorName = name;
-      if (!this.visitorRole && role !== 'ผู้เยี่ยมชม') this.visitorRole = role;
-      if (!this.visitorMessage) this.visitorMessage = message;
+      this.comments = previousComments;
+      if (!this.visitorName.trim()) this.visitorName = name;
+      if (!this.visitorRole.trim() && role !== 'ผู้เยี่ยมชม') this.visitorRole = role;
+      if (!this.visitorMessage.trim()) this.visitorMessage = message;
       this.cdr.detectChanges();
-      window.alert('ส่งข้อความไม่สำเร็จ กรุณาลองใหม่อีกครั้ง');
-    });
+      window.alert('ส่งข้อความไม่สำเร็จ กรุณาตรวจสอบสิทธิ์หรือลองใหม่อีกครั้ง');
+    } finally {
+      this.isSubmitting = false;
+      this.cdr.detectChanges();
+    }
   }
 
   deleteComment(id?: string): void {
-    if (!id) return;
+    if (!id || !this.currentUser || this.deletingId) return;
     const target = this.comments.find((c) => c.id === id);
     if (!target || !this.canDelete(target)) return;
 
     const backup = this.comments;
+    this.deletingId = id;
     this.comments = this.comments.filter((c) => c.id !== id);
+    this.cdr.detectChanges();
 
-    deleteDoc(doc(this.db, 'comments', id)).catch((err) => {
-      console.error('Delete comment failed:', err);
-      this.comments = backup;
-      this.cdr.detectChanges();
-      window.alert('ลบข้อความไม่สำเร็จ กรุณาลองใหม่อีกครั้ง');
-    });
+    deleteDoc(doc(this.db, 'comments', id))
+      .catch((err) => {
+        console.error('Delete comment failed:', err);
+        this.comments = backup;
+        this.cdr.detectChanges();
+        window.alert('ลบข้อความไม่สำเร็จ กรุณาลองใหม่อีกครั้ง');
+      })
+      .finally(() => {
+        this.deletingId = null;
+        this.cdr.detectChanges();
+      });
   }
 
   copyEmail(email: string): void {
     navigator.clipboard?.writeText(email);
     this.copied = true;
     setTimeout(() => (this.copied = false), 2000);
-  }
-
-  private getOrCreateAuthorKey(): string {
-    try {
-      const existing = localStorage.getItem(AUTHOR_STORAGE_KEY);
-      if (existing) return existing;
-      const created =
-        typeof crypto !== 'undefined' && 'randomUUID' in crypto
-          ? crypto.randomUUID()
-          : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
-      localStorage.setItem(AUTHOR_STORAGE_KEY, created);
-      return created;
-    } catch {
-      return 'guest-session';
-    }
   }
 }
