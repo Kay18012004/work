@@ -355,7 +355,15 @@
         class="flex items-center justify-between gap-3 pt-3 border-t border-zinc-200/80 dark:border-zinc-800"
       >
         <div class="flex items-center gap-2.5 min-w-0">
+          <img
+            *ngIf="currentUser?.photoURL"
+            [src]="currentUser?.photoURL"
+            [alt]="currentUser?.displayName || 'รูปโปรไฟล์'"
+            referrerpolicy="no-referrer"
+            class="w-8 h-8 rounded-full object-cover border border-zinc-200 dark:border-zinc-700 shrink-0"
+          />
           <span
+            *ngIf="!currentUser?.photoURL"
             class="w-8 h-8 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 inline-flex items-center justify-center shrink-0"
           >
             <svg class="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
@@ -459,11 +467,21 @@
         >
           <div class="flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
-              <div
-                class="w-10 h-10 rounded-full bg-zinc-950 dark:bg-[#BEF264] text-white dark:text-black text-sm font-black inline-flex items-center justify-center shrink-0 uppercase ring-4 ring-white dark:ring-[#121215]"
-              >
-                {{ item.name.charAt(0) }}
-              </div>
+              <img
+                *ngIf="hasAvatar(item); else initialAvatar"
+                [src]="item.authorPhoto!"
+                [alt]="item.name"
+                referrerpolicy="no-referrer"
+                (error)="onAvatarError(item)"
+                class="w-10 h-10 rounded-full object-cover shrink-0 ring-4 ring-white dark:ring-[#121215]"
+              />
+              <ng-template #initialAvatar>
+                <div
+                  class="w-10 h-10 rounded-full bg-zinc-950 dark:bg-[#BEF264] text-white dark:text-black text-sm font-black inline-flex items-center justify-center shrink-0 uppercase ring-4 ring-white dark:ring-[#121215]"
+                >
+                  {{ item.name.charAt(0) }}
+                </div>
+              </ng-template>
               <div class="min-w-0">
                 <p class="text-sm font-bold text-zinc-950 dark:text-white truncate">
                   {{ item.name }}

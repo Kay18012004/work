@@ -37,6 +37,7 @@ export interface VisitorComment {
   timestamp: number;
   authorUid: string;
   authorEmail?: string | null;
+  authorPhoto?: string | null;
 }
 
 const firebaseConfig = {
@@ -69,6 +70,7 @@ export class ContactComponent implements OnInit, OnDestroy {
   isAuthLoading = false;
   isSubmitting = false;
   deletingId: string | null = null;
+  brokenAvatars = new Set<string>();
 
   visitorName = '';
   visitorRole = '';
@@ -101,6 +103,17 @@ export class ContactComponent implements OnInit, OnDestroy {
 
   canDelete(item: VisitorComment): boolean {
     return Boolean(this.currentUser && item.id && item.authorUid === this.currentUser.uid);
+  }
+
+  hasAvatar(item: VisitorComment): boolean {
+    const key = item.id || item.authorUid || item.name;
+    return Boolean(item.authorPhoto) && !this.brokenAvatars.has(key);
+  }
+
+  onAvatarError(item: VisitorComment): void {
+    const key = item.id || item.authorUid || item.name;
+    this.brokenAvatars.add(key);
+    this.cdr.detectChanges();
   }
 
   async loginWithGoogle(): Promise<void> {
@@ -145,6 +158,7 @@ export class ContactComponent implements OnInit, OnDestroy {
 
     const uid = this.currentUser.uid;
     const email = this.currentUser.email ?? null;
+    const photo = this.currentUser.photoURL ?? null;
     const defaultName = this.currentUser.displayName || '';
     const role = this.visitorRole.trim() || 'ผู้เยี่ยมชม';
     const now = Date.now();
@@ -163,6 +177,7 @@ export class ContactComponent implements OnInit, OnDestroy {
       timestamp: now,
       authorUid: uid,
       authorEmail: email,
+      authorPhoto: photo,
     };
 
     const previousComments = this.comments;
