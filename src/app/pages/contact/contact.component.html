@@ -277,15 +277,26 @@
       (ngSubmit)="addComment()"
       class="lg:col-span-5 rounded-[28px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#121215] p-6 sm:p-8 space-y-5 shadow-sm hover:shadow-xl hover:border-zinc-300 dark:hover:border-zinc-600 transition-all duration-300"
     >
-      <div class="space-y-1.5">
-        <p
-          class="text-xs font-extrabold tracking-[0.16em] text-zinc-500 dark:text-zinc-400"
+      <div class="flex items-center justify-between gap-2">
+        <div class="space-y-1.5">
+          <p
+            class="text-xs font-extrabold tracking-[0.16em] text-zinc-500 dark:text-zinc-400"
+          >
+            สมุดเยี่ยมชม
+          </p>
+          <h3 class="text-2xl font-black tracking-tight text-zinc-950 dark:text-white">
+            ฝากข้อความถึงผม
+          </h3>
+        </div>
+
+        <button
+          type="button"
+          (click)="openChat()"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-[11px] font-extrabold text-zinc-800 dark:text-zinc-200 hover:border-[#BEF264] hover:bg-[#BEF264]/15 transition-all cursor-pointer"
         >
-          สมุดเยี่ยมชม
-        </p>
-        <h3 class="text-2xl font-black tracking-tight text-zinc-950 dark:text-white">
-          ฝากข้อความถึงผม
-        </h3>
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          เปิดห้องแชท ({{ chatMessages.length }})
+        </button>
       </div>
 
       <div class="space-y-4">
@@ -447,7 +458,7 @@
       </div>
     </form>
 
-    <!-- รายการความคิดเห็น -->
+    <!-- รายการข้อความสมุดเยี่ยมชม -->
     <div
       class="lg:col-span-7 rounded-[28px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#121215] p-6 sm:p-8 space-y-4 shadow-sm hover:shadow-xl hover:border-zinc-300 dark:hover:border-zinc-600 transition-all duration-300"
     >
@@ -470,7 +481,7 @@
           <span
             class="px-2.5 py-1 rounded-full border border-zinc-200 dark:border-zinc-800 font-mono text-[10px] font-bold tracking-wider text-zinc-500 dark:text-zinc-400"
           >
-            กระดานสาธารณะ
+            สมุดเยี่ยมชม
           </span>
         </div>
       </div>
@@ -498,9 +509,17 @@
                 </div>
               </ng-template>
               <div class="min-w-0">
-                <p class="text-sm font-bold text-zinc-950 dark:text-white truncate">
-                  {{ item.name }}
-                </p>
+                <div class="flex items-center gap-1.5">
+                  <p class="text-sm font-bold text-zinc-950 dark:text-white truncate">
+                    {{ item.name }}
+                  </p>
+                  <span
+                    *ngIf="isDevComment(item)"
+                    class="px-1.5 py-0.5 rounded bg-zinc-950 dark:bg-[#BEF264] text-white dark:text-black font-mono text-[9px] font-extrabold tracking-wider"
+                  >
+                    DEV
+                  </span>
+                </div>
                 <p class="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
                   {{ item.role }}
                 </p>
@@ -536,12 +555,12 @@
           <div class="flex items-center justify-end pt-1">
             <button
               type="button"
-              (click)="sendHeart(item)"
-              [attr.aria-label]="isLiked(item) ? 'ยกเลิกการกดใจ' : 'กดใจให้ข้อความนี้'"
-              [attr.title]="isLiked(item) ? 'ยกเลิกการกดใจ' : 'กดใจให้ข้อความนี้'"
+              (click)="sendCommentHeart(item)"
+              [attr.aria-label]="isLikedComment(item) ? 'ยกเลิกการกดใจ' : 'กดใจให้ข้อความนี้'"
+              [attr.title]="isLikedComment(item) ? 'ยกเลิกการกดใจ' : 'กดใจให้ข้อความนี้'"
               class="relative inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-bold tabular-nums transition-all cursor-pointer"
               [ngClass]="
-                isLiked(item)
+                isLikedComment(item)
                   ? 'border-rose-500/40 bg-rose-500/15 text-rose-500'
                   : 'border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:border-rose-400 hover:text-rose-500'
               "
@@ -555,7 +574,7 @@
                 <span
                   [class.heart-pop]="poppingId === item.id"
                   class="material-symbols-outlined text-[16px] leading-none"
-                  [style.fontVariationSettings]="isLiked(item) ? '\'FILL\' 1' : '\'FILL\' 0'"
+                  [style.fontVariationSettings]="isLikedComment(item) ? '\'FILL\' 1' : '\'FILL\' 0'"
                 >
                   favorite
                 </span>
@@ -575,3 +594,305 @@
     </div>
   </div>
 </section>
+
+<!-- ปุ่มลอยห้องแชทมุมขวาล่าง -->
+<button
+  *ngIf="!isChatOpen"
+  type="button"
+  (click)="openChat()"
+  aria-label="เปิดห้องแชทพูดคุย"
+  class="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2.5 pl-4 pr-3 py-2.5 rounded-full bg-white dark:bg-zinc-900 text-zinc-950 dark:text-white border border-zinc-200/90 dark:border-zinc-700 shadow-[0_12px_32px_-6px_rgba(0,0,0,0.28)] hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
+>
+  <span class="material-symbols-outlined text-[20px] leading-none">forum</span>
+  <span class="text-sm font-extrabold tracking-tight">Chat</span>
+  <span
+    class="px-2.5 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 font-mono text-xs font-bold text-zinc-700 dark:text-zinc-200 tabular-nums"
+  >
+    {{ chatMessages.length }}
+  </span>
+</button>
+
+<!-- หน้าต่างห้องแชทแบบ ~/guestbook.log -->
+<div
+  *ngIf="isChatOpen"
+  class="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:justify-end p-0 sm:p-6 bg-black/45 backdrop-blur-xs"
+  (click)="closeChat()"
+>
+  <div
+    style="font-family: 'Playpen Sans Thai', cursive;"
+    class="chat-drawer-in w-full sm:w-[440px] h-[88vh] sm:h-[660px] sm:max-h-[88vh] rounded-t-[28px] sm:rounded-[28px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#121215] shadow-2xl flex flex-col overflow-hidden"
+    (click)="$event.stopPropagation()"
+  >
+    <!-- Header แบบ ~/guestbook.log LIVE -->
+    <div
+      class="px-4 py-3.5 border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50/90 dark:bg-zinc-900/90 flex items-center justify-between gap-3 shrink-0"
+    >
+      <div class="flex items-center gap-3 min-w-0">
+        <div
+          class="w-10 h-10 rounded-xl bg-zinc-950 dark:bg-[#BEF264] text-white dark:text-black inline-flex items-center justify-center shrink-0 shadow-xs"
+        >
+          <span class="material-symbols-outlined text-[20px] leading-none">terminal</span>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <p class="font-mono text-sm font-extrabold text-zinc-950 dark:text-white truncate">
+              ~/guestbook.log
+            </p>
+            <span
+              class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 font-mono text-[10px] font-extrabold text-emerald-600 dark:text-emerald-400"
+            >
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span>
+              LIVE
+            </span>
+          </div>
+          <p class="text-[11px] text-zinc-500 dark:text-zinc-400 tabular-nums">
+            {{ chatMessages.length }} chat messages
+          </p>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        (click)="closeChat()"
+        aria-label="ปิดหน้าต่างแชท"
+        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 font-mono text-[11px] font-bold text-zinc-700 dark:text-zinc-200 hover:border-zinc-950 dark:hover:border-[#BEF264] transition-colors cursor-pointer"
+      >
+        <span>ESC</span>
+        <span class="material-symbols-outlined text-[15px] leading-none">close</span>
+      </button>
+    </div>
+
+    <!-- แถบสถานะบัญชี / ล็อกอินด่วน -->
+    <div
+      class="px-4 py-2.5 border-b border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#121215] flex items-center justify-between gap-2 shrink-0"
+    >
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="material-symbols-outlined text-[16px] text-zinc-500">verified_user</span>
+        <span class="text-xs font-bold text-zinc-700 dark:text-zinc-300 truncate">
+          {{ currentUser ? (currentUser.displayName || currentUser.email) : 'ไม่ล็อกอินก็คุยได้ หรือล็อกอิน Google' }}
+        </span>
+        <span
+          *ngIf="isAdmin"
+          class="px-1.5 py-0.5 rounded bg-zinc-950 dark:bg-[#BEF264] text-white dark:text-black font-mono text-[9px] font-extrabold"
+        >
+          DEV
+        </span>
+      </div>
+
+      <button
+        *ngIf="!currentUser"
+        type="button"
+        [disabled]="isAuthLoading"
+        (click)="loginWithGoogle()"
+        class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-zinc-900 dark:text-white text-[11px] font-extrabold hover:border-[#BEF264] hover:bg-[#BEF264]/15 transition-all cursor-pointer"
+      >
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            fill="#4285F4"
+            d="M23.49 12.275c0-.85-.075-1.675-.215-2.475H12v4.69h6.45c-.28 1.49-1.125 2.755-2.395 3.6v2.99h3.875c2.265-2.085 3.56-5.16 3.56-8.805z"
+          />
+          <path
+            fill="#34A853"
+            d="M12 24c3.24 0 5.955-1.075 7.94-2.91l-3.875-2.99c-1.075.72-2.45 1.15-4.065 1.15-3.125 0-5.77-2.11-6.715-4.945H1.28v3.085C3.255 21.31 7.31 24 12 24z"
+          />
+          <path
+            fill="#FBBC05"
+            d="M5.285 14.305c-.24-.72-.38-1.49-.38-2.305s.14-1.585.38-2.305V6.61H1.28C.465 8.235 0 10.065 0 12s.465 3.765 1.28 5.39l4.005-3.085z"
+          />
+          <path
+            fill="#EA4335"
+            d="M12 4.75c1.76 0 3.34.605 4.585 1.795l3.435-3.435C17.95 1.19 15.235 0 12 0 7.31 0 3.255 2.69 1.28 6.61l4.005 3.085c.945-2.835 3.59-4.945 6.715-4.945z"
+          />
+        </svg>
+        <span>Google</span>
+      </button>
+
+      <button
+        *ngIf="currentUser"
+        type="button"
+        [disabled]="isAuthLoading"
+        (click)="logoutGoogle()"
+        class="shrink-0 px-2.5 py-1 rounded-lg border border-zinc-300 dark:border-zinc-700 text-[10px] font-bold text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
+      >
+        ออก
+      </button>
+    </div>
+
+    <!-- พื้นที่ข้อความแชท (แยกซ้าย-ขวา) -->
+    <div
+      #chatScrollBox
+      class="flex-1 overflow-y-auto px-4 py-4 space-y-4 bg-white dark:bg-[#0E0E11]"
+    >
+      <div
+        *ngFor="let item of chatMessages; trackBy: trackById"
+        class="flex items-end gap-2.5"
+        [ngClass]="isDevComment(item) ? 'justify-end' : 'justify-start'"
+      >
+        <ng-container *ngIf="!isDevComment(item)">
+          <img
+            *ngIf="hasAvatar(item); else guestInitial"
+            [src]="item.authorPhoto!"
+            [alt]="item.name"
+            referrerpolicy="no-referrer"
+            (error)="onAvatarError(item)"
+            class="w-9 h-9 rounded-full object-cover shrink-0 border border-zinc-200 dark:border-zinc-700"
+          />
+          <ng-template #guestInitial>
+            <div
+              class="w-9 h-9 rounded-full bg-zinc-800 dark:bg-zinc-700 text-white text-xs font-black inline-flex items-center justify-center shrink-0 uppercase"
+            >
+              {{ item.name.charAt(0) }}
+            </div>
+          </ng-template>
+        </ng-container>
+
+        <div
+          class="max-w-[78%] space-y-1 flex flex-col"
+          [ngClass]="isDevComment(item) ? 'items-end' : 'items-start'"
+        >
+          <div class="flex items-center gap-1.5 px-1">
+            <span
+              *ngIf="isDevComment(item)"
+              class="px-1.5 py-0.5 rounded bg-zinc-950 dark:bg-[#BEF264] text-white dark:text-black font-mono text-[9px] font-extrabold tracking-wider"
+            >
+              DEV
+            </span>
+            <span class="text-xs font-extrabold text-zinc-900 dark:text-zinc-100">
+              {{ item.name }}
+            </span>
+          </div>
+
+          <div
+            *ngIf="item.replyTo"
+            class="px-3 py-1.5 rounded-xl bg-zinc-100 dark:bg-zinc-800/80 border-l-2 border-[#BEF264] text-[11px] text-zinc-500 dark:text-zinc-400 max-w-full truncate"
+          >
+            ↳ <span class="font-bold">{{ item.replyTo.name }}</span>: {{ item.replyTo.message }}
+          </div>
+
+          <div
+            class="px-4 py-2.5 rounded-2xl text-sm leading-relaxed whitespace-pre-line break-words shadow-2xs"
+            [ngClass]="
+              isDevComment(item)
+                ? 'rounded-br-sm bg-zinc-950 dark:bg-[#BEF264] text-white dark:text-zinc-950 font-medium'
+                : 'rounded-bl-sm bg-zinc-100 dark:bg-zinc-800/90 text-zinc-900 dark:text-zinc-100'
+            "
+          >
+            {{ item.message }}
+          </div>
+
+          <div class="flex items-center gap-2.5 px-1 text-[10px] text-zinc-400">
+            <button
+              type="button"
+              (click)="startReply(item)"
+              class="inline-flex items-center gap-0.5 font-bold hover:text-zinc-800 dark:hover:text-white transition-colors cursor-pointer"
+            >
+              <span>↳ Reply</span>
+            </button>
+
+            <span class="font-mono">{{ formatChatTime(item) }}</span>
+
+            <button
+              type="button"
+              (click)="sendChatHeart(item)"
+              class="inline-flex items-center gap-0.5 font-bold tabular-nums transition-colors cursor-pointer"
+              [ngClass]="isLikedChat(item) ? 'text-rose-500' : 'hover:text-rose-500'"
+            >
+              <span
+                class="material-symbols-outlined text-[13px] leading-none"
+                [style.fontVariationSettings]="isLikedChat(item) ? '\'FILL\' 1' : '\'FILL\' 0'"
+              >
+                favorite
+              </span>
+              <span>{{ likeCount(item) }}</span>
+            </button>
+
+            <button
+              *ngIf="canDelete(item)"
+              type="button"
+              (click)="deleteChatMessage(item.id)"
+              title="ลบข้อความแชท"
+              class="hover:text-rose-500 transition-colors cursor-pointer"
+            >
+              <span class="material-symbols-outlined text-[13px] leading-none">delete</span>
+            </button>
+          </div>
+        </div>
+
+        <ng-container *ngIf="isDevComment(item)">
+          <img
+            *ngIf="hasAvatar(item); else devInitial"
+            [src]="item.authorPhoto!"
+            [alt]="item.name"
+            referrerpolicy="no-referrer"
+            (error)="onAvatarError(item)"
+            class="w-9 h-9 rounded-full object-cover shrink-0 ring-2 ring-[#BEF264]"
+          />
+          <ng-template #devInitial>
+            <div
+              class="w-9 h-9 rounded-full bg-zinc-950 dark:bg-[#BEF264] text-white dark:text-black text-xs font-black inline-flex items-center justify-center shrink-0 uppercase"
+            >
+              {{ item.name.charAt(0) }}
+            </div>
+          </ng-template>
+        </ng-container>
+      </div>
+
+      <div
+        *ngIf="chatMessages.length === 0"
+        class="h-full flex items-center justify-center text-xs text-zinc-400"
+      >
+        ยังไม่มีข้อความในแชท เริ่มพูดคุยกันได้เลยครับ
+      </div>
+    </div>
+
+    <!-- ช่องพิมพ์ส่งข้อความแชทด้านล่าง -->
+    <form
+      (ngSubmit)="sendChatComment()"
+      class="p-3 border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 space-y-2 shrink-0"
+    >
+      <div
+        *ngIf="replyingTo"
+        class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-xs"
+      >
+        <p class="truncate text-zinc-600 dark:text-zinc-300">
+          ตอบกลับ <span class="font-bold">{{ replyingTo.name }}</span>: {{ replyingTo.message }}
+        </p>
+        <button
+          type="button"
+          (click)="cancelReply()"
+          class="text-zinc-400 hover:text-zinc-900 dark:hover:text-white cursor-pointer"
+        >
+          <span class="material-symbols-outlined text-[15px] leading-none">close</span>
+        </button>
+      </div>
+
+      <input
+        *ngIf="!currentUser"
+        type="text"
+        name="chatName"
+        [(ngModel)]="chatName"
+        placeholder="ชื่อของคุณ..."
+        class="w-full px-3.5 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs text-zinc-900 dark:text-white placeholder:text-zinc-400 focus:outline-none focus:border-zinc-950 dark:focus:border-[#BEF264]"
+      />
+
+      <div class="flex items-center gap-2">
+        <input
+          type="text"
+          name="chatMessage"
+          [(ngModel)]="chatMessage"
+          [attr.maxlength]="maxMessageLength"
+          placeholder="พิมพ์ข้อความพูดคุย..."
+          class="flex-1 px-4 py-2.5 rounded-full border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-sm text-zinc-900 dark:text-white placeholder:text-zinc-400 focus:outline-none focus:border-zinc-950 dark:focus:border-[#BEF264]"
+        />
+        <button
+          type="submit"
+          [disabled]="!(currentUser?.displayName || chatName.trim()) || !chatMessage.trim()"
+          aria-label="ส่งข้อความแชท"
+          class="w-10 h-10 rounded-full bg-zinc-950 dark:bg-[#BEF264] text-white dark:text-black inline-flex items-center justify-center shrink-0 hover:scale-105 active:scale-95 disabled:opacity-40 disabled:pointer-events-none transition-all cursor-pointer"
+        >
+          <span class="material-symbols-outlined text-[18px] leading-none">send</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
