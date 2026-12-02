@@ -1,13 +1,19 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import {
+  ChangeDetectorRef,
+  Component,
+  OnDestroy,
+  OnInit,
+  inject,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { initializeApp } from 'firebase/app';
 import {
   getFirestore,
   collection,
-  addDoc,
   deleteDoc,
   doc,
+  setDoc,
   onSnapshot,
   query,
   orderBy,
@@ -46,13 +52,14 @@ export class ContactComponent implements OnInit, OnDestroy {
   private app = initializeApp(firebaseConfig);
   private db = getFirestore(this.app);
   private commentsRef = collection(this.db, 'comments');
+  private cdr = inject(ChangeDetectorRef);
   private unsubscribe?: Unsubscribe;
 
   readonly myAuthorKey = this.getOrCreateAuthorKey();
 
   copied = false;
-  isSubmitting = false;
-  deletingId: string | null = null;
+  isSubmitting = false; // ไม่ได้ใช้แล้ว เก็บไว้เพื่อให้ HTML เดิมยังทำงานได้
+  deletingId: string | null = null; // ไม่ได้ใช้แล้ว เก็บไว้เพื่อให้ HTML เดิมยังทำงานได้
   visitorName = '';
   visitorRole = '';
   visitorMessage = '';
@@ -65,6 +72,7 @@ export class ContactComponent implements OnInit, OnDestroy {
         id: d.id,
         ...(d.data() as Omit<VisitorComment, 'id'>),
       }));
+      this.cdr.detectChanges();
     });
   }
 
@@ -76,10 +84,10 @@ export class ContactComponent implements OnInit, OnDestroy {
     return Boolean(item.id && item.authorKey && item.authorKey === this.myAuthorKey);
   }
 
-  async addComment(): Promise<void> {
+  addComment(): void {
     const name = this.visitorName.trim();
     const message = this.visitorMessage.trim();
-    if (!name || !message || this.isSubmitting) return;
+    if (!name || !message) return;
 
     const role = this.visitorRole.trim() || 'ผู้เยี่ยมชม';
     const now = Date.now();
@@ -89,47 +97,49 @@ export class ContactComponent implements OnInit, OnDestroy {
       year: 'numeric',
     });
 
-    // เคลียร์ช่องกรอกทันทีเพื่อให้ผู้ใช้พิมพ์ต่อหรือเห็นว่าส่งแล้วได้ไว
+    // สร้าง id ล่วงหน้า เพื่อให้ข้อความที่โชว์ทันทีกับข้อมูลจาก Firestore เป็นรายการเดียวกัน (ไม่ซ้ำ)
+    const docRef = doc(this.commentsRef);
+    const data: Omit<VisitorComment, 'id'> = {
+      name,
+      role,
+      message,
+      createdAt: formattedDate,
+      timestamp: now,
+      authorKey: this.myAuthorKey,
+    };
+
+    // แสดงทันที + เคลียร์ฟอร์มทันที
+    this.comments = [{ id: docRef.id, ...data }, ...this.comments];
     this.visitorName = '';
     this.visitorRole = '';
     this.visitorMessage = '';
-    this.isSubmitting = true;
 
-    try {
-      await addDoc(this.commentsRef, {
-        name,
-        role,
-        message,
-        createdAt: formattedDate,
-        timestamp: now,
-        authorKey: this.myAuthorKey,
-      });
-    } catch (err) {
+    // ส่งไปเบื้องหลัง ไม่ต้องรอ
+    setDoc(docRef, data).catch((err) => {
       console.error('Add comment failed:', err);
-      // คืนข้อความกลับให้ผู้ใช้หากส่งไม่สำเร็จ
+      this.comments = this.comments.filter((c) => c.id !== docRef.id);
       if (!this.visitorName) this.visitorName = name;
       if (!this.visitorRole && role !== 'ผู้เยี่ยมชม') this.visitorRole = role;
       if (!this.visitorMessage) this.visitorMessage = message;
+      this.cdr.detectChanges();
       window.alert('ส่งข้อความไม่สำเร็จ กรุณาลองใหม่อีกครั้ง');
-    } finally {
-      this.isSubmitting = false;
-    }
+    });
   }
 
-  async deleteComment(id?: string): Promise<void> {
-    if (!id || this.deletingId) return;
+  deleteComment(id?: string): void {
+    if (!id) return;
     const target = this.comments.find((c) => c.id === id);
     if (!target || !this.canDelete(target)) return;
 
-    this.deletingId = id;
-    try {
-      await deleteDoc(doc(this.db, 'comments', id));
-    } catch (err) {
+    const backup = this.comments;
+    this.comments = this.comments.filter((c) => c.id !== id);
+
+    deleteDoc(doc(this.db, 'comments', id)).catch((err) => {
       console.error('Delete comment failed:', err);
+      this.comments = backup;
+      this.cdr.detectChanges();
       window.alert('ลบข้อความไม่สำเร็จ กรุณาลองใหม่อีกครั้ง');
-    } finally {
-      this.deletingId = null;
-    }
+    });
   }
 
   copyEmail(email: string): void {
