@@ -54,7 +54,7 @@ const firebaseConfig = {
 };
 
 const LIKED_STORAGE_KEY = 'guestbook_liked_ids_v1';
-const ADMIN_EMAIL = 'ka0634050473@gmail.com';
+const ADMIN_EMAIL = 'ka0634650473@gmail.com';
 
 @Component({
   selector: 'app-contact',
