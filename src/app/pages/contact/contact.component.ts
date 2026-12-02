@@ -39,21 +39,6 @@ export interface ReplyTarget {
   message: string;
 }
 
-export type ChatMediaType = 'text' | 'sticker' | 'gif';
-
-export interface StickerItem {
-  id: string;
-  label: string;
-  glyph: string;
-  bgClass: string;
-}
-
-export interface GifItem {
-  id: string;
-  title: string;
-  url: string;
-}
-
 export interface VisitorComment {
   id?: string;
   name: string;
@@ -67,8 +52,6 @@ export interface VisitorComment {
   likes?: number;
   isDev?: boolean;
   replyTo?: ReplyTarget | null;
-  mediaType?: ChatMediaType;
-  mediaUrl?: string | null;
 }
 
 const firebaseConfig = {
@@ -81,47 +64,9 @@ const firebaseConfig = {
   measurementId: 'G-LHLGBMC8MT',
 };
 
-// ใส่ API Key ของคุณจาก developers.giphy.com
-const GIPHY_API_KEY = 'YOUR_GIPHY_API_KEY';
-
 const LIKED_COMMENTS_KEY = 'guestbook_liked_comments_v1';
 const LIKED_CHATS_KEY = 'guestbook_liked_chats_v1';
 const ADMIN_EMAIL = 'ka0634650473@gmail.com';
-
-const EMOJI_LIST: string[] = [
-  '😀', '😂', '🤣', '😍', '🥰', '😎', '🤩', '🥳',
-  '👍', '👏', '🙌', '🔥', '💯', '❤️', '💖', '✨',
-  '🚀', '💻', '⚡', '🎉', '🙏', '🤝', '🫡', '😅',
-];
-
-const STICKER_LIST: StickerItem[] = [
-  { id: 'stk-hi', label: 'ทักทาย', glyph: '👋', bgClass: 'from-amber-100 to-yellow-200 dark:from-amber-900/50 dark:to-yellow-800/40' },
-  { id: 'stk-love', label: 'เลิฟเลย', glyph: '🫶', bgClass: 'from-rose-100 to-pink-200 dark:from-rose-900/50 dark:to-pink-800/40' },
-  { id: 'stk-fire', label: 'สุดจัด', glyph: '🔥', bgClass: 'from-orange-100 to-red-200 dark:from-orange-900/50 dark:to-red-800/40' },
-  { id: 'stk-cool', label: 'เท่จัด', glyph: '😎', bgClass: 'from-sky-100 to-indigo-200 dark:from-sky-900/50 dark:to-indigo-800/40' },
-  { id: 'stk-party', label: 'ฉลอง', glyph: '🥳', bgClass: 'from-lime-100 to-emerald-200 dark:from-lime-900/50 dark:to-emerald-800/40' },
-  { id: 'stk-code', label: 'โค้ดลื่น', glyph: '💻', bgClass: 'from-zinc-100 to-slate-200 dark:from-zinc-800 dark:to-zinc-700' },
-  { id: 'stk-rocket', label: 'พุ่งเลย', glyph: '🚀', bgClass: 'from-violet-100 to-purple-200 dark:from-violet-900/50 dark:to-purple-800/40' },
-  { id: 'stk-thanks', label: 'ขอบคุณครับ', glyph: '🙏', bgClass: 'from-teal-100 to-cyan-200 dark:from-teal-900/50 dark:to-cyan-800/40' },
-];
-
-const FALLBACK_GIFS: GifItem[] = [
-  {
-    id: 'gif-wave',
-    title: 'Hello Wave',
-    url: 'https://media.giphy.com/media/hvRJCLFzcasrR4ia7z/giphy.gif',
-  },
-  {
-    id: 'gif-clap',
-    title: 'Applause',
-    url: 'https://media.giphy.com/media/3o7abKhOpu0NwenH3O/giphy.gif',
-  },
-  {
-    id: 'gif-cat-typing',
-    title: 'Coding Cat',
-    url: 'https://media.giphy.com/media/JIX9t2j0ZTN9S/giphy.gif',
-  },
-];
 
 @Component({
   selector: 'app-contact',
@@ -198,11 +143,8 @@ export class ContactComponent implements OnInit, OnDestroy {
   private unsubscribeComments?: Unsubscribe;
   private unsubscribeChats?: Unsubscribe;
   private unsubscribeAuth?: Unsubscribe;
-  private gifSearchTimer?: ReturnType<typeof setTimeout>;
 
   readonly maxMessageLength = 500;
-  readonly emojis = EMOJI_LIST;
-  readonly stickers = STICKER_LIST;
 
   currentUser: User | null = null;
   copied = false;
@@ -211,20 +153,12 @@ export class ContactComponent implements OnInit, OnDestroy {
   likedCommentIds = new Set<string>(this.loadLikedIds(LIKED_COMMENTS_KEY));
   likedChatIds = new Set<string>(this.loadLikedIds(LIKED_CHATS_KEY));
   brokenAvatars = new Set<string>();
-  brokenGifs = new Set<string>();
-
-  // สถานะค้นหา GIF ผ่าน Giphy API
-  gifs: GifItem[] = FALLBACK_GIFS;
-  gifSearchQuery = '';
-  isGifLoading = false;
-  gifErrorMessage = '';
 
   // สถานะสำหรับหน้าต่างแชท
   isChatOpen = false;
   chatName = '';
   chatMessage = '';
   replyingTo: ReplyTarget | null = null;
-  pickerTab: 'none' | 'emoji' | 'sticker' | 'gif' = 'none';
   chatMessages: VisitorComment[] = [];
 
   // สถานะสำหรับข้อความสมุดเยี่ยมชมบนหน้า Contact
@@ -235,11 +169,6 @@ export class ContactComponent implements OnInit, OnDestroy {
 
   @HostListener('document:keydown.escape')
   onEscapeKey(): void {
-    if (this.pickerTab !== 'none') {
-      this.pickerTab = 'none';
-      this.cdr.detectChanges();
-      return;
-    }
     if (this.isChatOpen) {
       this.closeChat();
     }
@@ -278,9 +207,6 @@ export class ContactComponent implements OnInit, OnDestroy {
     this.unsubscribeComments?.();
     this.unsubscribeChats?.();
     this.unsubscribeAuth?.();
-    if (this.gifSearchTimer) {
-      clearTimeout(this.gifSearchTimer);
-    }
   }
 
   trackById(_: number, item: VisitorComment): string | undefined {
@@ -321,122 +247,6 @@ export class ContactComponent implements OnInit, OnDestroy {
     this.cdr.detectChanges();
   }
 
-  hasGif(item: VisitorComment): boolean {
-    const key = item.id || item.mediaUrl || '';
-    return item.mediaType === 'gif' && Boolean(item.mediaUrl) && !this.brokenGifs.has(key);
-  }
-
-  onGifError(item: VisitorComment): void {
-    const key = item.id || item.mediaUrl || '';
-    this.brokenGifs.add(key);
-    this.cdr.detectChanges();
-  }
-
-  togglePicker(tab: 'emoji' | 'sticker' | 'gif'): void {
-    const nextTab = this.pickerTab === tab ? 'none' : tab;
-    this.pickerTab = nextTab;
-    if (nextTab === 'gif' && this.gifs.length <= FALLBACK_GIFS.length) {
-      void this.fetchGiphyGifs(this.gifSearchQuery);
-    }
-    this.cdr.detectChanges();
-  }
-
-  onGifSearchChange(value: string): void {
-    this.gifSearchQuery = value;
-    if (this.gifSearchTimer) {
-      clearTimeout(this.gifSearchTimer);
-    }
-    this.gifSearchTimer = setTimeout(() => {
-      void this.fetchGiphyGifs(value);
-    }, 350);
-  }
-
-  async fetchGiphyGifs(searchText: string): Promise<void> {
-    if (!GIPHY_API_KEY || GIPHY_API_KEY === 'YOUR_GIPHY_API_KEY') {
-      this.gifs = FALLBACK_GIFS;
-      this.gifErrorMessage = 'ยังไม่ได้ใส่ GIPHY_API_KEY (กำลังแสดง GIF ตัวอย่าง)';
-      this.cdr.detectChanges();
-      return;
-    }
-
-    this.isGifLoading = true;
-    this.gifErrorMessage = '';
-    this.cdr.detectChanges();
-
-    try {
-      const trimmed = searchText.trim();
-      const endpoint = trimmed
-        ? `https://api.giphy.com/v1/gifs/search?api_key=${encodeURIComponent(GIPHY_API_KEY)}&q=${encodeURIComponent(trimmed)}&limit=12&rating=pg-13`
-        : `https://api.giphy.com/v1/gifs/trending?api_key=${encodeURIComponent(GIPHY_API_KEY)}&limit=12&rating=pg-13`;
-
-      const res = await fetch(endpoint);
-      if (!res.ok) {
-        throw new Error(`Giphy HTTP ${res.status}`);
-      }
-      const json = await res.json();
-      const items: GifItem[] = Array.isArray(json?.data)
-        ? json.data
-            .map((g: { id?: string; title?: string; images?: { fixed_height?: { url?: string }; original?: { url?: string } } }) => {
-              const url = g.images?.fixed_height?.url || g.images?.original?.url || '';
-              return url
-                ? {
-                    id: String(g.id || url),
-                    title: String(g.title || 'GIF'),
-                    url,
-                  }
-                : null;
-            })
-            .filter((x: GifItem | null): x is GifItem => Boolean(x))
-        : [];
-
-      this.gifs = items.length > 0 ? items : FALLBACK_GIFS;
-      if (items.length === 0) {
-        this.gifErrorMessage = 'ไม่พบ GIF ที่ค้นหา';
-      }
-    } catch (err) {
-      console.error('Giphy fetch failed:', err);
-      this.gifs = FALLBACK_GIFS;
-      this.gifErrorMessage = 'โหลด GIF จาก Giphy ไม่สำเร็จ';
-    } finally {
-      this.isGifLoading = false;
-      this.cdr.detectChanges();
-    }
-  }
-
-  insertEmoji(emoji: string): void {
-    if (this.chatMessage.length + emoji.length <= this.maxMessageLength) {
-      this.chatMessage += emoji;
-      this.cdr.detectChanges();
-    }
-  }
-
-  insertVisitorEmoji(emoji: string): void {
-    if (this.visitorMessage.length + emoji.length <= this.maxMessageLength) {
-      this.visitorMessage += emoji;
-      this.cdr.detectChanges();
-    }
-  }
-
-  sendSticker(sticker: StickerItem): void {
-    this.sendToChatCollection({
-      message: sticker.glyph,
-      mediaType: 'sticker',
-      mediaUrl: null,
-    });
-    this.pickerTab = 'none';
-  }
-
-  sendGif(gif: GifItem): void {
-    const caption = this.chatMessage.trim() || gif.title;
-    this.sendToChatCollection({
-      message: caption,
-      mediaType: 'gif',
-      mediaUrl: gif.url,
-    });
-    this.chatMessage = '';
-    this.pickerTab = 'none';
-  }
-
   formatChatTime(item: VisitorComment): string {
     if (!item.timestamp) return item.createdAt;
     return new Date(item.timestamp).toLocaleString('en-US', {
@@ -457,7 +267,6 @@ export class ContactComponent implements OnInit, OnDestroy {
   closeChat(): void {
     this.isChatOpen = false;
     this.replyingTo = null;
-    this.pickerTab = 'none';
     this.cdr.detectChanges();
   }
 
@@ -609,17 +418,13 @@ export class ContactComponent implements OnInit, OnDestroy {
     }
   }
 
-  private sendToChatCollection(payload: {
-    message: string;
-    mediaType?: ChatMediaType;
-    mediaUrl?: string | null;
-    onErrorRollback?: () => void;
-  }): void {
+  sendChatComment(): void {
     const senderName = (this.currentUser?.displayName || this.chatName).trim();
-    const message = payload.message.trim();
+    const message = this.chatMessage.trim();
     if (!senderName || !message) return;
 
     const replySnapshot = this.replyingTo ? { ...this.replyingTo } : null;
+    const previousMessage = this.chatMessage;
     const isAdminUser = this.isAdmin;
     const uid = this.currentUser?.uid ?? null;
     const email = this.currentUser?.email ?? null;
@@ -630,6 +435,9 @@ export class ContactComponent implements OnInit, OnDestroy {
       month: 'short',
       year: 'numeric',
     });
+
+    this.chatMessage = '';
+    this.replyingTo = null;
 
     const docRef = doc(this.chatsRef);
     const data: Omit<VisitorComment, 'id'> = {
@@ -644,12 +452,9 @@ export class ContactComponent implements OnInit, OnDestroy {
       likes: 0,
       isDev: isAdminUser,
       replyTo: replySnapshot,
-      mediaType: payload.mediaType ?? 'text',
-      mediaUrl: payload.mediaUrl ?? null,
     };
 
     this.chatMessages = [...this.chatMessages, { id: docRef.id, ...data }];
-    this.replyingTo = null;
     this.cdr.detectChanges();
     this.scrollChatToBottom();
 
@@ -657,29 +462,11 @@ export class ContactComponent implements OnInit, OnDestroy {
       console.error('Send chat message failed:', err);
       this.chatMessages = this.chatMessages.filter((c) => c.id !== docRef.id);
       this.replyingTo = replySnapshot;
-      payload.onErrorRollback?.();
+      if (!this.chatMessage.trim()) {
+        this.chatMessage = previousMessage;
+      }
       this.cdr.detectChanges();
       window.alert('ส่งข้อความแชทไม่สำเร็จ กรุณาลองใหม่อีกครั้ง');
-    });
-  }
-
-  sendChatComment(): void {
-    const rawName = (this.currentUser?.displayName || this.chatName).trim();
-    const message = this.chatMessage.trim();
-    if (!rawName || !message) return;
-
-    const previousMessage = this.chatMessage;
-    this.chatMessage = '';
-    this.pickerTab = 'none';
-
-    this.sendToChatCollection({
-      message,
-      mediaType: 'text',
-      onErrorRollback: () => {
-        if (!this.chatMessage.trim()) {
-          this.chatMessage = previousMessage;
-        }
-      },
     });
   }
 
@@ -717,8 +504,6 @@ export class ContactComponent implements OnInit, OnDestroy {
       likes: 0,
       isDev: isAdminUser,
       replyTo: null,
-      mediaType: 'text',
-      mediaUrl: null,
     };
 
     this.comments = [{ id: docRef.id, ...data }, ...this.comments];

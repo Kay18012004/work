@@ -15,13 +15,12 @@
       class="text-4xl sm:text-6xl font-black tracking-tight text-zinc-950 dark:text-white leading-none"
     >
       About
-      
     </h2>
   </div>
 
   <!-- แถวที่ 1: การ์ดแนะนำตัว (ซ้าย) + การ์ดรูปโปรไฟล์ (ขวา) -->
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
-    <!-- การ์ดข้อมูลและเรซูเม่ -->
+    <!-- การ์ดข้อมูลและเอกสารรับรอง -->
     <div
       class="group/bio relative lg:col-span-8 rounded-[28px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#121215] p-6 sm:p-9 flex flex-col justify-between gap-8 overflow-hidden shadow-sm hover:shadow-xl hover:border-zinc-300 dark:hover:border-zinc-600 transition-all duration-300"
     >
@@ -43,20 +42,21 @@
         >
           สวัสดีครับ
           <span class="underline decoration-[#BEF264] decoration-4 underline-offset-4"
-            >ผม เคารพ </span
+            >ผม เคารพ</span
           >
         </h3>
 
         <p class="text-sm sm:text-base font-semibold text-zinc-800 dark:text-zinc-200 max-w-2xl">
           บัณฑิตจบใหม่ สาขาวิทยาการคอมพิวเตอร์ คณะวิทยาศาสตร์ มหาวิทยาลัยสยาม |
-          Front-End Web Developer & UI/UX Designer 
+          Front-End Web Developer &amp; UI/UX Designer
         </p>
-        <div class="my-2 ">
+
+        <div class="my-2">
           <span
             class="text-sm sm:text-base font-semibold text-zinc-800 dark:text-zinc-200 max-w-2xl"
-          >สถานะเอการ : เป็นผู้ถือบัตรจำตัวบุคคลซึ่งไม่มีสัญชาติไทย (บัตรัว 0)</span>
-          
-
+          >
+            สถานะเอกสาร : เป็นผู้ถือบัตรประจำตัวบุคคลซึ่งไม่มีสัญชาติไทย (บัตรตัว 0)
+          </span>
         </div>
 
         <p class="text-sm sm:text-base leading-relaxed text-zinc-600 dark:text-zinc-400 max-w-2xl">
@@ -66,20 +66,34 @@
         </p>
       </div>
 
-      <!-- <div class="relative">
+      <!-- ปุ่มดาวน์โหลดหนังสือรับรองคุณวุฒิ -->
+      <div class="relative flex flex-wrap items-center gap-3">
         <a
-          href="assets/resume.pdf"
-          download
-          class="group/btn w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-2xl bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 text-xs font-extrabold tracking-wider hover:bg-[#BEF264] hover:text-black dark:hover:bg-[#BEF264] dark:hover:text-black hover:shadow-[0_12px_28px_-8px_rgba(190,242,100,0.9)] active:scale-[0.98] transition-all duration-200"
+          href="assets/docs/เอกสารที่สแกน 2.pdf"
+          download="หนังสือรับรองคุณวุฒิ-เคารพ-ใจเย็น.pdf"
+          class="group/btn w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 text-xs font-extrabold tracking-wider hover:bg-[#BEF264] hover:text-black dark:hover:bg-[#BEF264] dark:hover:text-black hover:shadow-[0_12px_28px_-8px_rgba(190,242,100,0.9)] active:scale-[0.98] transition-all duration-200"
         >
           <span
             class="material-symbols-outlined text-[18px] leading-none group-hover/btn:translate-y-0.5 transition-transform"
           >
             download
           </span>
-          <span>ดาวน์โหลดเรซูเม่</span>
+          <span>โหลดหนังสือรับรองคุณวุฒิ (TH)</span>
         </a>
-      </div> -->
+
+        <a
+          href="assets/docs/เอกสารที่สแกน.pdf"
+          download="Certificate-of-Graduation-Kaolop.pdf"
+          class="group/btn w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 text-xs font-extrabold tracking-wider hover:bg-[#BEF264] hover:text-black hover:border-[#BEF264] dark:hover:bg-[#BEF264] dark:hover:text-black dark:hover:border-[#BEF264] active:scale-[0.98] transition-all duration-200"
+        >
+          <span
+            class="material-symbols-outlined text-[18px] leading-none group-hover/btn:translate-y-0.5 transition-transform"
+          >
+            download
+          </span>
+          <span>Download Certificate (EN)</span>
+        </a>
+      </div>
     </div>
 
     <!-- การ์ดรูปโปรไฟล์ -->
@@ -89,7 +103,7 @@
       <img
         src="assets/img/ตัวเอง.jpg"
         alt="เคารพ ใจเย็น"
-        class="absolute inset-0 w-full h-full object-cover object-[40%_50%] -translate-y-2  transition-transform duration-700 ease-out"
+        class="absolute inset-0 w-full h-full object-cover object-[40%_50%] -translate-y-2 transition-transform duration-700 ease-out"
       />
       <div
         class="absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-transparent pointer-events-none"
@@ -184,15 +198,28 @@
         </div>
       </div>
 
-      <!-- เส้นคั่น + จุดเด่นด้านล่าง -->
+      <!-- เส้นคั่น + ป้ายเกรดและหน่วยกิตด้านล่าง -->
       <div
-        class="pt-4 border-t border-zinc-200 dark:border-zinc-800 flex items-baseline justify-between gap-3"
+        class="pt-4 border-t border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2.5"
       >
+        <div class="inline-flex items-center gap-2">
+          <span
+            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#BEF264]/25 dark:bg-[#BEF264]/15 border border-lime-500/30 dark:border-[#BEF264]/30 text-zinc-950 dark:text-[#BEF264] text-xs font-extrabold"
+          >
+            <span class="w-1.5 h-1.5 rounded-full bg-lime-600 dark:bg-[#BEF264]"></span>
+            GPA 2.33
+          </span>
+          <span
+            class="px-2.5 py-1 rounded-full border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 text-[11px] font-bold text-zinc-600 dark:text-zinc-300"
+          >
+            132 หน่วยกิต
+          </span>
+        </div>
+
         <span
-          class="text-[10px] font-extrabold tracking-[0.12em] text-right text-zinc-500 dark:text-zinc-400 leading-tight"
+          class="text-[10px] font-extrabold tracking-[0.1em] text-zinc-400 dark:text-zinc-500"
         >
           ผ่านการรับรองมาตรฐาน
-          <span class="font-semibold text-zinc-400">พร้อมเรียนรู้ต่อเนื่อง</span>
         </span>
       </div>
     </div>
@@ -316,27 +343,6 @@
 
   <!-- แถบเครื่องมือและเทคโนโลยี -->
   <div class="space-y-5 py-2 sm:py-4">
-    <!-- <div class="flex items-center justify-center gap-4">
-      <span
-        class="h-px flex-1 max-w-[120px] bg-gradient-to-r from-transparent to-zinc-300 dark:to-zinc-700"
-      ></span>
-      <div class="flex items-center gap-2.5">
-        <span
-          class="w-8 h-8 rounded-lg bg-zinc-950 dark:bg-[#BEF264] text-white dark:text-black inline-flex items-center justify-center font-mono text-xs font-bold"
-        >
-          &gt;_
-        </span>
-        <h3
-          class="text-sm sm:text-base font-black tracking-[0.15em] text-zinc-950 dark:text-white"
-        >
-          เทคโนโลยีและเครื่องมือที่ใช้
-        </h3>
-      </div>
-      <span
-        class="h-px flex-1 max-w-[120px] bg-gradient-to-l from-transparent to-zinc-300 dark:to-zinc-700"
-      ></span>
-    </div> -->
-
     <div
       class="logo-loop-wrapper relative overflow-hidden py-2"
       style="
