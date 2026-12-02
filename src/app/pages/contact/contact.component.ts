@@ -1,80 +1,103 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { initializeApp } from 'firebase/app';
+import {
+  getFirestore,
+  collection,
+  addDoc,
+  onSnapshot,
+  query,
+  orderBy,
+  Unsubscribe,
+} from 'firebase/firestore';
 
 export interface VisitorComment {
-  id: string;
+  id?: string;
   name: string;
   role?: string;
   message: string;
   createdAt: string;
+  timestamp?: number;
 }
+
+const firebaseConfig = {
+  apiKey: 'AIzaSyDCxk9iHs6XQzHNI_83v656r1wWywmiLYM',
+  authDomain: 'work-10d94.firebaseapp.com',
+  projectId: 'work-10d94',
+  storageBucket: 'work-10d94.firebasestorage.app',
+  messagingSenderId: '1046668956937',
+  appId: '1:1046668956937:web:813db6b03b4628f6caafd8',
+  measurementId: 'G-LHLGBMC8MT',
+};
 
 @Component({
   selector: 'app-contact',
   standalone: true,
   imports: [CommonModule, FormsModule],
-  templateUrl: './contact.component.html'
+  templateUrl: './contact.component.html',
 })
-export class ContactComponent implements OnInit {
-  private readonly storageKey = 'portfolio_visitor_comments_v1';
+export class ContactComponent implements OnInit, OnDestroy {
+  private app = initializeApp(firebaseConfig);
+  private db = getFirestore(this.app);
+  private commentsRef = collection(this.db, 'comments');
+  private unsubscribe?: Unsubscribe;
 
   copied = false;
+  isSubmitting = false;
   visitorName = '';
   visitorRole = '';
   visitorMessage = '';
-
   comments: VisitorComment[] = [];
 
   ngOnInit(): void {
-    const saved = localStorage.getItem(this.storageKey);
-    if (saved) {
-      try {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          this.comments = parsed;
-        }
-      } catch {
-        // ใช้ค่าเริ่มต้นหากข้อมูลใน storage เสียหาย
-      }
-    }
+    const q = query(this.commentsRef, orderBy('timestamp', 'desc'));
+    this.unsubscribe = onSnapshot(q, (snapshot) => {
+      this.comments = snapshot.docs.map((d) => ({
+        id: d.id,
+        ...(d.data() as Omit<VisitorComment, 'id'>),
+      }));
+    });
   }
 
-  addComment(): void {
+  ngOnDestroy(): void {
+    this.unsubscribe?.();
+  }
+
+  async addComment(): Promise<void> {
     const name = this.visitorName.trim();
     const message = this.visitorMessage.trim();
-    if (!name || !message) return;
+    if (!name || !message || this.isSubmitting) return;
 
-    const now = new Date();
-    const formattedDate = now.toLocaleDateString('en-GB', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric'
-    });
+    this.isSubmitting = true;
+    try {
+      const now = new Date();
+      const formattedDate = now.toLocaleDateString('th-TH', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+      });
 
-    const newEntry: VisitorComment = {
-      id: Date.now().toString(),
-      name,
-      role: this.visitorRole.trim() || 'Visitor',
-      message,
-      createdAt: formattedDate
-    };
+      const newEntry: VisitorComment = {
+        name,
+        role: this.visitorRole.trim() || 'ผู้เยี่ยมชม',
+        message,
+        createdAt: formattedDate,
+        timestamp: Date.now(),
+      };
 
-    this.comments = [newEntry, ...this.comments];
-    localStorage.setItem(this.storageKey, JSON.stringify(this.comments));
-
-    this.visitorName = '';
-    this.visitorRole = '';
-    this.visitorMessage = '';
+      await addDoc(this.commentsRef, newEntry);
+      this.visitorName = '';
+      this.visitorRole = '';
+      this.visitorMessage = '';
+    } finally {
+      this.isSubmitting = false;
+    }
   }
 
   copyEmail(email: string): void {
     navigator.clipboard?.writeText(email);
     this.copied = true;
     setTimeout(() => (this.copied = false), 2000);
-  }
-  deleteComment(id: string): void {
-    this.comments = this.comments.filter(comment => comment.id !== id);
-    localStorage.setItem(this.storageKey, JSON.stringify(this.comments));
   }
 }
