@@ -1,93 +1,144 @@
 <div
-  style="font-family: 'Playpen Sans Thai', cursive;"
-  class="w-full"
+  style="font-family: 'Playpen Sans Thai', cursive"
+  class="w-full overflow-x-clip text-zinc-950 dark:text-white transition-colors duration-300"
 >
-  <!-- ส่วนที่ 1: หน้าแรก (เต็มจอซ้าย-ขวา-บน ไม่มีพื้นหลังขาวรอบๆ) -->
+  <!-- ส่วนที่ 1: หน้าแรก (เต็มจอ) -->
   <section
     id="home"
-    class="relative w-full min-h-screen bg-[#0d0d0f] overflow-hidden flex items-center justify-center px-4 py-12 select-none"
+    class="relative w-full min-h-screen bg-[#FAFAFA] dark:bg-[#191920] overflow-hidden flex flex-col justify-between select-none transition-colors duration-300"
   >
-    <!-- ลวดลายจุดฮาล์ฟโทน / แสงฟุ้งด้านหลัง -->
+    <!-- พื้นหลัง: เส้นตาราง + แสงฟุ้ง -->
     <div
       aria-hidden="true"
-      class="pointer-events-none absolute inset-0 opacity-25"
-      style="background-image: radial-gradient(rgba(255,255,255,0.22) 1px, transparent 1px); background-size: 10px 10px;"
+      class="pointer-events-none absolute inset-0 text-black/[0.05] dark:text-white/[0.05]"
+      style="
+        background-image:
+          linear-gradient(currentColor 1px, transparent 1px),
+          linear-gradient(90deg, currentColor 1px, transparent 1px);
+        background-size: 56px 56px;
+        -webkit-mask-image: radial-gradient(ellipse at center, #000 20%, transparent 75%);
+        mask-image: radial-gradient(ellipse at center, #000 20%, transparent 75%);
+      "
     ></div>
     <div
       aria-hidden="true"
-      class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.08)_0%,rgba(13,13,15,0.94)_72%)]"
+      class="pointer-events-none absolute -top-40 -left-32 w-[320px] sm:w-[480px] h-[320px] sm:h-[480px] rounded-full bg-lime-400/20 dark:bg-[#BEF264]/15 blur-3xl"
+    ></div>
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute -bottom-48 -right-40 w-[340px] sm:w-[520px] h-[340px] sm:h-[520px] rounded-full bg-zinc-300/40 dark:bg-[#f3efe6]/10 blur-3xl"
     ></div>
 
-    <!-- กลุ่มตัวอักษร + แถบกระจกคาดทับ -->
-    <div class="relative inline-flex flex-col items-center">
-      <!-- ป้ายปีด้านบนซ้าย -->
-      <div class="self-start mb-1.5 sm:mb-2.5 flex items-center gap-2 pl-2 sm:pl-6">
-        <span class="w-4 h-4 sm:w-5 sm:h-5 rounded-full border border-zinc-400/70"></span>
+    <!-- ชิปโค้ดลอยตกแต่ง (แสดงเฉพาะจอใหญ่) -->
+    <span
+      aria-hidden="true"
+      class="hero-float hidden md:inline-flex absolute left-[8%] top-[32%] px-3.5 py-1.5 rounded-full border border-zinc-200 dark:border-white/15 bg-white/80 dark:bg-white/5 backdrop-blur-sm font-mono text-xs text-zinc-700 dark:text-zinc-300 shadow-2xs"
+      style="--r: -8deg"
+    >
+      ng serve
+    </span>
+    <span
+      aria-hidden="true"
+      class="hero-float hidden md:inline-flex absolute right-[9%] top-[29%] px-3.5 py-1.5 rounded-full border border-lime-600/35 dark:border-[#BEF264]/40 bg-lime-400/20 dark:bg-[#BEF264]/10 backdrop-blur-sm font-mono text-xs text-lime-800 dark:text-[#BEF264]"
+      style="--r: 7deg; animation-delay: -2s"
+    >
+      &lt;/&gt;
+    </span>
+    <span
+      aria-hidden="true"
+      class="hero-float hidden md:inline-flex absolute left-[12%] bottom-[26%] px-3.5 py-1.5 rounded-full border border-zinc-200 dark:border-white/15 bg-white/80 dark:bg-white/5 backdrop-blur-sm font-mono text-xs text-zinc-700 dark:text-zinc-300 shadow-2xs"
+      style="--r: 4deg; animation-delay: -4s"
+    >
+      git push
+    </span>
+
+    <!-- เนื้อหาหลักกลางจอ -->
+    <div
+      class="relative z-10 flex-1 flex flex-col items-center justify-center text-center px-4 py-10 sm:py-14 gap-4 sm:gap-7"
+    >
+      <!-- ชื่อตัวใหญ่ + เงาตัวอักษรเส้นขอบ + เส้นหยักใต้ชื่อ + สติกเกอร์ปี -->
+      <h1 class="hero-rise relative inline-block max-w-full px-2" style="animation-delay: 0.15s">
         <span
-          class="px-3.5 py-0.5 rounded-full border border-zinc-500/60 bg-zinc-900/70 text-[11px] sm:text-xs font-mono italic text-zinc-200"
+          aria-hidden="true"
+          class="hidden sm:inline-block absolute inset-0 translate-x-2 translate-y-2 sm:translate-x-3 sm:translate-y-3 font-extrabold uppercase text-transparent text-[clamp(44px,14vw,220px)] leading-[1.08] [-webkit-text-stroke:2px_#65a30d] dark:[-webkit-text-stroke:2px_#BEF264]"
         >
-          2569
+          PORTFOLIO
         </span>
-      </div>
-
-      <!-- คำว่า PORTFOLIO ขนาดใหญ่ -->
-      <div class="relative inline-flex items-center justify-center">
         <span
-          class="font-serif font-black uppercase tracking-tight text-[#f3efe6] text-[clamp(48px,12.5vw,156px)] leading-none"
+          class="relative block font-extrabold uppercase text-zinc-950 dark:text-[#f3efe6] text-[clamp(44px,13.5vw,220px)] leading-[1.08] tracking-tight"
         >
           PORTFOLIO
         </span>
 
-        <!-- แถบกระจกเบลอ/ฮาล์ฟโทนคาดทับฝั่งซ้ายล่าง -->
-        <span
+        <svg
           aria-hidden="true"
-          class="pointer-events-none absolute -left-4 sm:-left-8 top-[52%] w-[52%] sm:w-[48%] h-[42%] sm:h-[46%] rounded-full border border-white/20 bg-gradient-to-r from-zinc-900/85 via-white/30 to-zinc-900/80 backdrop-blur-[3px] shadow-[0_12px_30px_rgba(0,0,0,0.65)]"
-          style="background-image: radial-gradient(rgba(255,255,255,0.45) 1.2px, transparent 1.2px); background-size: 5px 5px;"
-        ></span>
-
-        <!-- แถบกระจกเบลอ/ฮาล์ฟโทนคาดทับฝั่งขวาบน -->
-        <span
-          aria-hidden="true"
-          class="pointer-events-none absolute -right-3 sm:-right-7 -top-[8%] w-[36%] sm:w-[34%] h-[44%] sm:h-[48%] rounded-full border border-white/20 bg-gradient-to-l from-zinc-900/85 via-white/30 to-zinc-900/80 backdrop-blur-[3px] shadow-[0_12px_30px_rgba(0,0,0,0.65)]"
-          style="background-image: radial-gradient(rgba(255,255,255,0.45) 1.2px, transparent 1.2px); background-size: 5px 5px;"
-        ></span>
-      </div>
-
-      <!-- ป้ายชื่อด้านล่างขวา -->
-      <div class="self-end mt-2 sm:mt-3 flex items-center gap-2 pr-2 sm:pr-6">
-        <span class="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-[#f3efe6]"></span>
-        <span
-          class="px-4 py-0.5 rounded-full bg-[#f3efe6] text-zinc-950 text-xs sm:text-sm font-bold italic shadow-xs"
+          viewBox="0 0 300 20"
+          preserveAspectRatio="none"
+          class="mx-auto mt-1 sm:mt-0 sm:absolute sm:left-[4%] sm:right-[4%] sm:-bottom-2 w-[88%] sm:w-[92%] h-2.5 sm:h-5 text-lime-600 dark:text-[#BEF264]"
         >
-          เคารพ 
+          <path
+            d="M2 12 Q 20 2 38 12 T 74 12 T 110 12 T 146 12 T 182 12 T 218 12 T 254 12 T 298 12"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="5"
+            stroke-linecap="round"
+            vector-effect="non-scaling-stroke"
+          />
+        </svg>
+
+        <span
+          aria-hidden="true"
+          class="mt-2 sm:mt-0 inline-block sm:absolute sm:-top-4 sm:-right-10 rotate-6 sm:rotate-12 px-2.5 py-0.5 sm:px-4 sm:py-1.5 rounded-xl bg-[#BEF264] text-black border border-black/15 text-[11px] sm:text-base font-black shadow-[0_10px_24px_-8px_rgba(101,163,13,0.45)] dark:shadow-[0_10px_24px_-8px_rgba(190,242,100,0.8)]"
+        >
+          2569
         </span>
+      </h1>
+    </div>
+
+    
+
+    <!-- แถบข้อความวิ่งด้านล่าง -->
+    <div
+      aria-hidden="true"
+      class="relative z-10 border-y-2 border-zinc-950 bg-[#BEF264] text-black overflow-hidden py-2.5 sm:py-3"
+    >
+      <div class="hero-marquee-track flex w-max">
+        <div
+          class="flex shrink-0 items-center gap-6 sm:gap-8 pr-6 sm:pr-8 text-xs sm:text-base font-extrabold uppercase tracking-wider"
+        >
+          <span>Angular</span><span>✦</span> <span>TypeScript</span><span>✦</span>
+          <span>Tailwind CSS</span><span>✦</span> <span>Firebase</span><span>✦</span>
+          <span>Web Developer</span><span>✦</span> <span>Portfolio 2569</span><span>✦</span>
+        </div>
+        <div
+          class="flex shrink-0 items-center gap-6 sm:gap-8 pr-6 sm:pr-8 text-xs sm:text-base font-extrabold uppercase tracking-wider"
+        >
+          <span>Angular</span><span>✦</span> <span>TypeScript</span><span>✦</span>
+          <span>Tailwind CSS</span><span>✦</span> <span>Firebase</span><span>✦</span>
+          <span>Web Developer</span><span>✦</span> <span>Portfolio 2569</span><span>✦</span>
+        </div>
       </div>
     </div>
   </section>
 
-  
+  <!-- ส่วนที่เหลือของหน้า -->
   <div class="max-w-5xl mx-auto px-3 sm:px-4 py-12 sm:py-16 space-y-16 sm:space-y-24">
-    
     <section id="about" class="scroll-mt-36 md:scroll-mt-28">
       <app-about></app-about>
     </section>
 
-    
     <section id="skills" class="scroll-mt-36 md:scroll-mt-28">
       <app-skills></app-skills>
     </section>
 
-   
     <section id="certifications" class="scroll-mt-36 md:scroll-mt-28">
       <app-certifications></app-certifications>
     </section>
 
-    
     <section id="projects" class="scroll-mt-36 md:scroll-mt-28">
       <app-projects></app-projects>
     </section>
 
-   
     <section id="contact" class="scroll-mt-36 md:scroll-mt-28">
       <app-contact></app-contact>
     </section>
