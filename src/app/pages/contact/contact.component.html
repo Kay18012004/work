@@ -323,16 +323,22 @@
         </div>
 
         <div>
-          <label
-            for="visitorMessage"
-            class="block text-[11px] font-bold tracking-wider text-zinc-500 dark:text-zinc-400 mb-1.5"
-          >
-            ข้อความ *
-          </label>
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <label
+              for="visitorMessage"
+              class="block text-[11px] font-bold tracking-wider text-zinc-500 dark:text-zinc-400"
+            >
+              ข้อความ *
+            </label>
+            <span class="font-mono text-[10px] text-zinc-400 tabular-nums">
+              {{ visitorMessage.length }}/{{ maxMessageLength }}
+            </span>
+          </div>
           <textarea
             id="visitorMessage"
             name="visitorMessage"
             [(ngModel)]="visitorMessage"
+            [attr.maxlength]="maxMessageLength"
             required
             rows="4"
             placeholder="พิมพ์คำแนะนำ ทักทาย หรือข้อความที่ต้องการฝากไว้ที่นี่..."
@@ -343,11 +349,11 @@
 
       <button
         type="submit"
-        [disabled]="!visitorName.trim() || !visitorMessage.trim() || isSubmitting || isAuthLoading"
+        [disabled]="!visitorName.trim() || !visitorMessage.trim() || isAuthLoading"
         class="w-full inline-flex items-center justify-center gap-2 py-3.5 rounded-2xl bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 text-xs font-extrabold tracking-wider hover:bg-[#BEF264] hover:text-black dark:hover:bg-[#BEF264] dark:hover:text-black hover:shadow-[0_12px_28px_-8px_rgba(190,242,100,0.9)] active:scale-[0.98] disabled:opacity-40 disabled:pointer-events-none transition-all duration-200 cursor-pointer"
       >
         <span class="material-symbols-outlined text-[18px] leading-none">send</span>
-        {{ isSubmitting ? 'กำลังส่ง...' : 'ส่งข้อความ' }}
+        ส่งข้อความ
       </button>
 
       <!-- สถานะล็อกอิน Google ด้านล่างฟอร์ม -->
@@ -390,7 +396,7 @@
               {{ currentUser ? (currentUser.displayName || currentUser.email) : 'ยืนยันตัวตนด้วย Google' }}
             </p>
             <p class="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
-              {{ currentUser ? 'ลบข้อความของบัญชีนี้ได้' : 'ล็อกอินเพื่อส่งและลบข้อความของคุณ' }}
+              {{ currentUser ? 'ลบข้อความของบัญชีได้' : 'กดใจได้โดยไม่ต้องล็อกอิน' }}
             </p>
           </div>
         </div>
@@ -444,7 +450,7 @@
       class="lg:col-span-7 rounded-[28px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#121215] p-6 sm:p-8 space-y-4 shadow-sm hover:shadow-xl hover:border-zinc-300 dark:hover:border-zinc-600 transition-all duration-300"
     >
       <div
-        class="flex items-center justify-between pb-4 border-b border-zinc-200 dark:border-zinc-800"
+        class="flex items-center justify-between gap-2 pb-4 border-b border-zinc-200 dark:border-zinc-800"
       >
         <h3 class="text-xl font-black tracking-tight text-zinc-950 dark:text-white">
           ข้อความทั้งหมด
@@ -453,17 +459,24 @@
             >{{ comments.length }}</span
           >
         </h3>
-        <span
-          class="px-2.5 py-1 rounded-full border border-zinc-200 dark:border-zinc-800 font-mono text-[10px] font-bold tracking-wider text-zinc-500 dark:text-zinc-400"
-        >
-          กระดานสาธารณะ
-        </span>
+        <div class="flex items-center gap-2">
+          <span
+            class="px-2.5 py-1 rounded-full bg-rose-500/10 border border-rose-500/20 font-mono text-[10px] font-bold text-rose-500 tabular-nums"
+          >
+            ♥ {{ totalLikes }}
+          </span>
+          <span
+            class="px-2.5 py-1 rounded-full border border-zinc-200 dark:border-zinc-800 font-mono text-[10px] font-bold tracking-wider text-zinc-500 dark:text-zinc-400"
+          >
+            กระดานสาธารณะ
+          </span>
+        </div>
       </div>
 
       <div class="space-y-3 max-h-[420px] overflow-y-auto pr-1">
         <div
-          *ngFor="let item of comments"
-          class="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-4 sm:p-5 space-y-3 hover:border-zinc-400 dark:hover:border-zinc-600 hover:-translate-y-0.5 transition-all duration-200"
+          *ngFor="let item of comments; trackBy: trackById"
+          class="card-in rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-4 sm:p-5 space-y-3 hover:border-zinc-400 dark:hover:border-zinc-600 hover:-translate-y-0.5 transition-all duration-200"
         >
           <div class="flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
@@ -502,11 +515,10 @@
               <button
                 *ngIf="canDelete(item)"
                 type="button"
-                [disabled]="deletingId === item.id"
                 (click)="deleteComment(item.id)"
                 aria-label="ลบข้อความของฉัน"
                 title="ลบข้อความของฉัน"
-                class="w-8 h-8 rounded-full inline-flex items-center justify-center border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 hover:bg-rose-500 hover:text-white hover:border-rose-500 dark:hover:bg-rose-500 dark:hover:text-white dark:hover:border-rose-500 disabled:opacity-40 transition-colors cursor-pointer"
+                class="w-8 h-8 rounded-full inline-flex items-center justify-center border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 hover:bg-rose-500 hover:text-white hover:border-rose-500 dark:hover:bg-rose-500 dark:hover:text-white dark:hover:border-rose-500 transition-colors cursor-pointer"
               >
                 <span class="material-symbols-outlined text-[16px] leading-none">delete</span>
               </button>
@@ -518,6 +530,37 @@
           >
             {{ item.message }}
           </p>
+
+          <div class="flex items-center justify-end pt-1">
+            <button
+              type="button"
+              (click)="sendHeart(item)"
+              [attr.aria-label]="isLiked(item) ? 'กดใจแล้ว' : 'กดใจให้ข้อความนี้'"
+              [attr.title]="isLiked(item) ? 'กดใจแล้ว' : 'กดใจให้ข้อความนี้'"
+              class="relative inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-bold tabular-nums transition-all cursor-pointer"
+              [ngClass]="
+                isLiked(item)
+                  ? 'border-rose-500/40 bg-rose-500/15 text-rose-500'
+                  : 'border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:border-rose-400 hover:text-rose-500'
+              "
+            >
+              <span class="relative inline-flex items-center justify-center">
+                <span
+                  *ngIf="poppingId === item.id"
+                  aria-hidden="true"
+                  class="heart-ring absolute inset-0 rounded-full bg-rose-500/40"
+                ></span>
+                <span
+                  [class.heart-pop]="poppingId === item.id"
+                  class="material-symbols-outlined text-[16px] leading-none"
+                  [style.fontVariationSettings]="isLiked(item) ? '\'FILL\' 1' : '\'FILL\' 0'"
+                >
+                  favorite
+                </span>
+              </span>
+              <span>{{ likeCount(item) }}</span>
+            </button>
+          </div>
         </div>
 
         <div

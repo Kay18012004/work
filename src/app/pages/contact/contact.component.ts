@@ -22,6 +22,8 @@ import {
   deleteDoc,
   doc,
   setDoc,
+  updateDoc,
+  increment,
   onSnapshot,
   query,
   orderBy,
@@ -38,6 +40,7 @@ export interface VisitorComment {
   authorUid: string;
   authorEmail?: string | null;
   authorPhoto?: string | null;
+  likes?: number;
 }
 
 const firebaseConfig = {
@@ -50,11 +53,57 @@ const firebaseConfig = {
   measurementId: 'G-LHLGBMC8MT',
 };
 
+const LIKED_STORAGE_KEY = 'guestbook_liked_ids_v1';
+
 @Component({
   selector: 'app-contact',
   standalone: true,
   imports: [CommonModule, FormsModule],
   templateUrl: './contact.component.html',
+  styles: [
+    `
+      .card-in {
+        animation: card-in 0.35s ease-out both;
+      }
+      .heart-pop {
+        animation: heart-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+      .heart-ring {
+        animation: heart-ring 0.6s ease-out forwards;
+      }
+      @keyframes card-in {
+        from {
+          opacity: 0;
+          transform: translateY(10px) scale(0.98);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      @keyframes heart-pop {
+        0% {
+          transform: scale(1);
+        }
+        40% {
+          transform: scale(1.5);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+      @keyframes heart-ring {
+        0% {
+          opacity: 0.7;
+          transform: scale(0.6);
+        }
+        100% {
+          opacity: 0;
+          transform: scale(2.2);
+        }
+      }
+    `,
+  ],
 })
 export class ContactComponent implements OnInit, OnDestroy {
   private app = initializeApp(firebaseConfig);
@@ -65,11 +114,13 @@ export class ContactComponent implements OnInit, OnDestroy {
   private unsubscribeComments?: Unsubscribe;
   private unsubscribeAuth?: Unsubscribe;
 
+  readonly maxMessageLength = 500;
+
   currentUser: User | null = null;
   copied = false;
   isAuthLoading = false;
-  isSubmitting = false;
-  deletingId: string | null = null;
+  poppingId: string | null = null;
+  likedIds = new Set<string>(this.loadLikedIds());
   brokenAvatars = new Set<string>();
 
   visitorName = '';
@@ -101,8 +152,16 @@ export class ContactComponent implements OnInit, OnDestroy {
     this.unsubscribeAuth?.();
   }
 
+  trackById(_: number, item: VisitorComment): string | undefined {
+    return item.id;
+  }
+
+  isMine(item: VisitorComment): boolean {
+    return Boolean(this.currentUser && item.authorUid === this.currentUser.uid);
+  }
+
   canDelete(item: VisitorComment): boolean {
-    return Boolean(this.currentUser && item.id && item.authorUid === this.currentUser.uid);
+    return Boolean(item.id && this.isMine(item));
   }
 
   hasAvatar(item: VisitorComment): boolean {
@@ -114,6 +173,77 @@ export class ContactComponent implements OnInit, OnDestroy {
     const key = item.id || item.authorUid || item.name;
     this.brokenAvatars.add(key);
     this.cdr.detectChanges();
+  }
+
+  likeCount(item: VisitorComment): number {
+    return item.likes ?? 0;
+  }
+
+  get totalLikes(): number {
+    return this.comments.reduce((sum, c) => sum + this.likeCount(c), 0);
+  }
+
+  isLiked(item: VisitorComment): boolean {
+    return Boolean(item.id && this.likedIds.has(item.id));
+  }
+
+  sendHeart(item: VisitorComment): void {
+    const id = item.id;
+    if (!id) return;
+
+    const alreadyLiked = this.likedIds.has(id);
+    const prevLikes = this.likeCount(item);
+
+    // กดครั้งแรกให้บวก 1 ใน Firestore และจำไว้ในเครื่องนี้
+    if (!alreadyLiked) {
+      this.likedIds.add(id);
+      this.saveLikedIds();
+      this.setLocalLikes(id, prevLikes + 1);
+    }
+
+    this.poppingId = id;
+    this.cdr.detectChanges();
+    setTimeout(() => {
+      if (this.poppingId === id) {
+        this.poppingId = null;
+        this.cdr.detectChanges();
+      }
+    }, 650);
+
+    if (!alreadyLiked) {
+      updateDoc(doc(this.db, 'comments', id), {
+        likes: increment(1),
+      }).catch((err) => {
+        console.error('Send heart failed:', err);
+        this.likedIds.delete(id);
+        this.saveLikedIds();
+        this.setLocalLikes(id, prevLikes);
+        this.cdr.detectChanges();
+        window.alert('กดใจไม่สำเร็จ กรุณาลองใหม่อีกครั้ง');
+      });
+    }
+  }
+
+  private setLocalLikes(id: string, nextLikes: number): void {
+    this.comments = this.comments.map((c) => (c.id === id ? { ...c, likes: nextLikes } : c));
+  }
+
+  private loadLikedIds(): string[] {
+    try {
+      const raw = localStorage.getItem(LIKED_STORAGE_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string') : [];
+    } catch {
+      return [];
+    }
+  }
+
+  private saveLikedIds(): void {
+    try {
+      localStorage.setItem(LIKED_STORAGE_KEY, JSON.stringify([...this.likedIds]));
+    } catch {
+      // ข้ามหากเบราว์เซอร์ไม่อนุญาตให้ใช้ localStorage
+    }
   }
 
   async loginWithGoogle(): Promise<void> {
@@ -154,7 +284,7 @@ export class ContactComponent implements OnInit, OnDestroy {
 
     const name = this.visitorName.trim();
     const message = this.visitorMessage.trim();
-    if (!name || !message || this.isSubmitting) return;
+    if (!name || !message) return;
 
     const uid = this.currentUser.uid;
     const email = this.currentUser.email ?? null;
@@ -178,53 +308,41 @@ export class ContactComponent implements OnInit, OnDestroy {
       authorUid: uid,
       authorEmail: email,
       authorPhoto: photo,
+      likes: 0,
     };
 
-    const previousComments = this.comments;
     this.comments = [{ id: docRef.id, ...data }, ...this.comments];
     this.visitorName = defaultName;
     this.visitorRole = '';
     this.visitorMessage = '';
-    this.isSubmitting = true;
     this.cdr.detectChanges();
 
-    try {
-      await setDoc(docRef, data);
-    } catch (err) {
+    setDoc(docRef, data).catch((err) => {
       console.error('Add comment failed:', err);
-      this.comments = previousComments;
+      this.comments = this.comments.filter((c) => c.id !== docRef.id);
       if (!this.visitorName.trim()) this.visitorName = name;
       if (!this.visitorRole.trim() && role !== 'ผู้เยี่ยมชม') this.visitorRole = role;
       if (!this.visitorMessage.trim()) this.visitorMessage = message;
       this.cdr.detectChanges();
       window.alert('ส่งข้อความไม่สำเร็จ กรุณาตรวจสอบสิทธิ์หรือลองใหม่อีกครั้ง');
-    } finally {
-      this.isSubmitting = false;
-      this.cdr.detectChanges();
-    }
+    });
   }
 
   deleteComment(id?: string): void {
-    if (!id || !this.currentUser || this.deletingId) return;
+    if (!id) return;
     const target = this.comments.find((c) => c.id === id);
     if (!target || !this.canDelete(target)) return;
 
     const backup = this.comments;
-    this.deletingId = id;
     this.comments = this.comments.filter((c) => c.id !== id);
     this.cdr.detectChanges();
 
-    deleteDoc(doc(this.db, 'comments', id))
-      .catch((err) => {
-        console.error('Delete comment failed:', err);
-        this.comments = backup;
-        this.cdr.detectChanges();
-        window.alert('ลบข้อความไม่สำเร็จ กรุณาลองใหม่อีกครั้ง');
-      })
-      .finally(() => {
-        this.deletingId = null;
-        this.cdr.detectChanges();
-      });
+    deleteDoc(doc(this.db, 'comments', id)).catch((err) => {
+      console.error('Delete comment failed:', err);
+      this.comments = backup;
+      this.cdr.detectChanges();
+      window.alert('ลบข้อความไม่สำเร็จ กรุณาลองใหม่อีกครั้ง');
+    });
   }
 
   copyEmail(email: string): void {
